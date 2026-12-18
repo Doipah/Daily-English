@@ -2,13 +2,13 @@
 // the first band you don't pass is your level, and its first missed unit is where you start.
 // Each question is a normal `choice` step (opts[0] is correct) tagged with the unit it checks (u).
 // Listening items: `say` is played (at `rate`), the English is never shown, answers are Thai.
-// u: 33 = beyond this course (past C1).
+// u: 37 = beyond this course (past C2).
 
 const L = (u, say, rate, opts) => ({ u, t: 'choice', tag: 'ฟังแล้วแปล', q: 'ฟังแล้วเลือกความหมาย', say, sayFirst: true, rate, opts });
 const C = (u, q, opts) => ({ u, t: 'choice', q, opts });
 
 export const PASS = 0.75;
-export const BEYOND = 33;
+export const BEYOND = 37;
 
 export const BANDS = [
   {
@@ -76,6 +76,18 @@ export const BANDS = [
       L(32, "It's based on a true story, but the ending's totally made up.", 1.1, ['สร้างจากเรื่องจริง แต่ตอนจบแต่งขึ้นเองทั้งหมด', 'เป็นเรื่องแต่ง แต่ตอนจบเกิดขึ้นจริง', 'สร้างจากเรื่องจริงทั้งเรื่อง รวมถึงตอนจบด้วย', 'เรื่องจริงจบไม่สวย เลยตัดตอนจบออก']),
     ],
   },
+  {
+    id: 'C2', qs: [
+      L(33, "I'm absolutely knackered. Fancy a cuppa?", 1.1, ['เหนื่อยสุด ๆ เลย ดื่มชาสักถ้วยไหม', 'หิวมากเลย ไปกินข้าวกันไหม', 'เบื่อมากเลย ออกไปเที่ยวกันไหม', 'ง่วงมาก ขอกาแฟสักแก้วได้ไหม']),
+      C(33, 'ในหนังอังกฤษ ตัวละครพูดว่า "I\'ll put the kettle on." หมายถึง', ['เดี๋ยวต้มน้ำชงชาให้นะ', 'เดี๋ยวใส่หมวกก่อนนะ', 'เดี๋ยวเปิดทีวีให้นะ', 'เดี๋ยวเก็บกาน้ำเข้าตู้นะ']),
+      C(34, 'เพื่อนทำเค้กไหม้ทั้งถาด แล้วพูดหน้าตายว่า "Well, that went well." หมายถึง', ['ประชดว่าพังไม่เป็นท่า', 'ดีใจที่ทำสำเร็จ', 'ชมว่าเค้กอร่อยมาก', 'บอกว่าพรุ่งนี้จะทำใหม่']),
+      L(34, "Relax, I'm just pulling your leg.", 1.1, ['ใจเย็น ๆ ฉันแค่แกล้งแซวเล่นน่ะ', 'ใจเย็น ๆ เดี๋ยวฉันช่วยนวดขาให้', 'พักก่อน ขาฉันเจ็บ', 'ไม่ต้องห่วง ฉันแค่ยืดเส้นอยู่']),
+      C(35, '___ I known, I would have told you.', ['Had', 'Have', 'If', 'Did']),
+      L(35, 'Should you need anything, just let me know.', 1.1, ['ถ้าต้องการอะไร บอกได้เลยนะ', 'คุณควรบอกฉันว่าต้องการอะไร', 'คุณต้องการอะไรอีกไหม', 'ฉันควรรู้ว่าคุณต้องการอะไร']),
+      C(36, 'ทุกคนในห้องรู้ว่ามีปัญหาใหญ่ แต่ไม่มีใครกล้าพูดถึง สำนวนนี้คือ', ['the elephant in the room', 'a piece of cake', 'a blessing in disguise', 'the last straw']),
+      L(36, "It's the thing you use to open a bottle.", 1.1, ['มันคือของที่เอาไว้เปิดขวด', 'มันคือขวดที่เปิดไม่ออก', 'ฉันใช้อันนี้ปิดขวด', 'มันคือขวดที่ใช้แล้ว']),
+    ],
+  },
 ];
 
 // What each level means, with the movie goal as the yardstick.
@@ -86,6 +98,7 @@ export const LEVEL_INFO = {
   B1: { name: 'Conversation', can: 'คุยงานและเดินทางได้จริง แสดงความเห็นได้', movie: 'ดูหนังซับอังกฤษแล้วตามเรื่องได้' },
   B2: { name: 'Fluent-ish', can: 'ฟังพูดเร็ว ภาษาพูด สำนวน และประโยคซับซ้อนได้', movie: 'ดูหนังไม่มีซับ เข้าใจเกือบทั้งหมด' },
   C1: { name: 'Advanced', can: 'เข้าใจความหมายแฝง น้ำเสียง การเน้น และโต้แย้งเรื่องซับซ้อนได้', movie: 'ดูหนังไม่มีซับ จับมุก ประชด และความหมายแฝงได้' },
+  C2: { name: 'Mastery', can: 'เข้าใจอังกฤษแบบอังกฤษและอเมริกัน มุกแซว ภาษาทางการ และอธิบายได้แม้นึกคำไม่ออก', movie: 'ดูหนังอังกฤษ หนังศาล หรือซีรีส์ตลกไม่มีซับ แล้วตามมุกทัน' },
 };
 
 // answers: [{ band, u, ok }] in the order taken. Returns the level to study and the unit to start at.

@@ -163,6 +163,26 @@ export const PIC = {
   gripping: '😬🍿', overrated: '📈🤨', predictable: '🔮🥱', 'It grew on me.': '🌱❤️', 'a must-see': '🎬💯', 'plot hole': '🧵🕳️', 'spot on': '🎯👌', moving: '🥹',
   'It was shot in...': '🎥📍', 'directed by': '📣🎬', "It's said to be...": '👥💬', 'is believed to': '👥🙏', pun: '🔤😜', 'No pun intended.': '😇🔤', 'I see what you did there.': '😏👀', deadpan: '😑🎤',
   'blew my mind': '🧠💥', goosebumps: '😳⚡', 'worth watching': '👀👍', "I'd give it...": '🔟⭐', cliffhanger: '🧗😱', sequel: '🎬2️⃣', 'binge-watch': '📺🍿', 'after the credits': '🎞️⏭️',
+  // u33
+  flat: '🇬🇧🏢', lift: '🇬🇧🛗', queue: '🇬🇧🧍🧍', rubbish: '🇬🇧🗑️', trash: '🇺🇸🗑️', mobile: '🇬🇧📱', 'cell phone': '🇺🇸📱', vacation: '🇺🇸🏖️',
+  trousers: '🇬🇧👖', pants: '🇺🇸👖', biscuit: '🇬🇧🍪', cookie: '🇺🇸🍪', chips: '🍟', crisps: '🇬🇧🥔', 'Have you got...?': '🇬🇧🤲❓', 'at the weekend': '🇬🇧🏕️',
+  knackered: '😴🔋', gutted: '😞💔', chuffed: '🥹🎉', cheers: '🍻', mate: '🇬🇧🧑‍🤝‍🧑', sorted: '✔️😎', 'Fancy a cuppa?': '🫖☕', "I'll put the kettle on.": '🫖♨️',
+  'You alright?': '🇬🇧👋', stuffed: '🍽️😵', brilliant: '🇬🇧🌟', awesome: '🇺🇸🤘', lovely: '🇬🇧🌷', 'the loo': '🇬🇧🚽', takeaway: '🇬🇧🥡', 'lost in translation': '🇬🇧❓🇺🇸',
+  // u34
+  banter: '🗯️😆', tease: '😝👉', 'take the mickey': '🇬🇧😜', "I'm just pulling your leg.": '🦵😜', "I'm just messing with you.": '😉🃏', "Don't take it personally.": '🙂🫶', 'No offense, but...': '😬👉', 'None taken.': '😌👍',
+  "Look who's talking!": '👀🪞', 'Says you!': '👉🗯️', 'Very funny.': '😑👏', 'Takes one to know one.': '🫵🤝🫵', 'You wish!': '💭🌈', 'Speak for yourself.': '🗣️🪞', 'Nice try.': '😏🎣', 'Ouch.': '🩹😅',
+  'Well, that went well.': '🔥👍', 'That could have gone better.': '📉😬', "Couldn't be better.": '😐💯', 'What could possibly go wrong?': '🙃💣', 'Just what I needed.': '🌧️🙃', 'Story of my life.': '📖🤷', 'self-deprecating': '🙋😂', 'dry humour': '🌵😐',
+  'pub quiz': '🍺❓', 'sore loser': '😤🥈', 'trash talk': '🗑️🗣️', 'a low blow': '🥊⬇️', 'went too far': '🚧⚠️', "I didn't mean it like that.": '🙅💬', 'No hard feelings.': '🤝💗', "We're good.": '🤝😊',
+  // u35
+  'Had I known...': '⏪🧠', 'Had it not been for...': '⏪🛟', 'I would never have...': '⏪🙅', 'Were it not for...': '🛟🫵', 'Should you need anything, ...': '🛎️🙋', 'Should anything happen, ...': '⚠️📞', 'Should you change your mind, ...': '🔀💭', 'please do not hesitate to': '📩🙂',
+  'It is essential that...': '🔑❗', 'It is imperative that...': '‼️📋', 'I insist that...': '☝️😤', 'I suggest that...': '🫴💡', hereby: '🖋️📜', 'on behalf of': '🎤👥', 'Ladies and gentlemen,': '👗🤵', 'It is an honor to...': '🎖️🙇',
+  allegedly: '🗞️❓', reportedly: '📺🗣️', 'according to sources': '🕵️🗞️', 'a witness': '👁️🧍', 'a spokesperson said': '🎙️👔', 'has yet to comment': '🤐⏳', 'denied the claims': '🙅‍♂️📄', 'an investigation is under way': '🔎⏳',
+  'the defendant': '🙍‍♂️⚖️', evidence: '🔍🧾', 'Objection!': '⚖️🙋', 'Sustained.': '⚖️✅', 'Overruled.': '⚖️❌', 'plead not guilty': '😇⚖️', 'beyond a reasonable doubt': '💯⚖️', 'I rest my case.': '💼🏁',
+  // u36
+  "It's the thing you use to...": '🧰❔', "It's a kind of...": '🍇🍎', "It's like a... but...": '🦓🐴', 'the opposite of': '🔥🧊', "It's a place where...": '📍🗺️', "It's someone who...": '👤❔', "What's the word for...?": '🔤❔', "It's on the tip of my tongue.": '👅💭',
+  'In other words,': '🔄🗣️', 'to put it simply': '💬👌', 'Let me put it another way.': '🔀🗣️', 'Does that make sense?': '🧩❓', 'Are you with me?': '👣❓', "So what you're saying is...": '👂🔁', 'If I understand correctly,': '💡✔️', "Correct me if I'm wrong, but...": '✏️🙋',
+  'the elephant in the room': '🐘🛋️', 'beat around the bush': '🌿🔄', 'the ball is in your court': '🎾👉', 'read the room': '👀👥', 'cut corners': '✂️📐', 'a blessing in disguise': '🌧️🌈', 'once in a blue moon': '🔵🌕', 'speak of the devil': '😈🚪',
+  'On the surface,': '🌊👀', 'At its core,': '🫀🎬', 'The message is that...': '💌🎬', 'It made me think about...': '🎬💭', 'stuck with me': '🧠📌', relatable: '🙋🪞', bittersweet: '🍫🍋', "That's the word!": '🎯🔤',
 };
 
 // Words with a real photo in img/w/ (Pixabay, free to use, see docs/photo-credits.md).
@@ -217,6 +237,15 @@ const EXTRA = {
   chef: '👨‍🍳', thief: '🦹', letter: '✉️', father: '👨‍👧', iceland: '🇮🇸', director: '🎬', scariest: '👻', novel: '📕',
   singapore: '🇸🇬', startup: '🚀', salary: '💰', 'team lead': '🧑‍💼', apologize: '🙇', joke: '🃏', interest: '💹', season: '📺',
   episode: '📺', 'taxi driver': '🚕🧑', 'sci-fi': '👽', acting: '🎭', spoilers: '🤐', credits: '📜', mind: '🧠',
+  // u33–u36 sentences
+  'flat land': '🏜️', 'sorted it out': '🗂️✅', 'mobile phone': '🇬🇧📱', fish: '🐟', 'fish and chips': '🐟🍟', kettle: '🫖', underwear: '🩲', fancy: '🥺',
+  'last slice': '🍕', 'pulling your leg': '🦵😜', 'messing with you': '😉🃏', 'take it personally': '🙂🫶', 'could have gone better': '📉😬', 'mean it like that': '🙅💬', 'had it not been': '⏪🛟', 'should you change your': '🔀💭',
+  'should you have any': '🛎️❓', 'do not hesitate to': '📩🙂', signed: '✍️', 'it is an honor': '🎖️🙇', festival: '🎪', 'have yet to comment': '🤐⏳', 'investigation is under way': '🔎⏳', denied: '🙅‍♂️',
+  alleged: '🗞️❓', cow: '🐄', contract: '📄✍️', judge: '🧑‍⚖️', 'your honor': '🧑‍⚖️', witness: '👁️🧍', prosecution: '👨‍💼⚖️', plead: '⚖️🗣️',
+  'not guilty': '😇⚖️', pumpkin: '🎃', goat: '🐐', "it's like a": '🦓🐴', 'a kind of': '🍇🍎', 'thing you use to': '🧰❔', 'a place where': '📍🗺️', 'the word for': '🔤❔',
+  "what's the word": '🔤❔', 'tip of my tongue': '👅💭', 'put it another way': '🔀🗣️', 'elephant in the room': '🐘🛋️', 'in your court': '🎾👉', 'in their court': '🎾👉', 'beating around the bush': '🌿🔄', 'blue moon': '🔵🌕',
+  'made me think': '🎬💭', 'correct me if': '✏️🙋', sad: '😢', horse: '🐴', zebra: '🦓', pipes: '🪠', noodles: '🍜', 'noodle shop': '🍜🏪',
+  'fast food': '🍔', safety: '🦺', illness: '🤒',
 };
 
 const key = (s) => words(s).join(' ');

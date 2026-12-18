@@ -188,6 +188,8 @@ const resetStep = () => Object.assign(run, { chosen: null, pick: [], typed: '', 
 
 // Every [en, th] word (categories + course), used for wrong options. Course wording wins.
 const POOL = [...new Map([...CATS.flatMap((c) => c.words.map(([en, th]) => [en, th])), ...LESSONS.flatMap((l) => l.words)]).entries()];
+// accepted alternatives for typed sentences, so reviews grade like the lesson did
+const ALT = new Map(LESSONS.flatMap((l) => l.steps).filter((s) => s.t === 'type' && s.alt).map((s) => [s.en, s.alt]));
 const picWhy = (en, th) => `${photo(en) ? '' : PIC[en] || ''} ${en} = ${th}`.trim();
 // photo if we have one, else the emoji
 const art = (en, cls = 'art') => (photo(en) ? `<img class="${cls}" src="${photo(en)}" alt="" loading="lazy">` : `<span class="${cls} emo">${PIC[en] || '💬'}</span>`);
@@ -216,7 +218,7 @@ function reviewStep(k) {
   const c = S.srs[k];
   if (c.kind === 's') {
     // stronger cards get recalled from memory (type), weaker ones built from word tiles
-    if (c.box >= 2 || Math.random() < 0.3) return prep({ t: 'type', th: c.th, en: c.en, key: k });
+    if (c.box >= 2 || Math.random() < 0.3) return prep({ t: 'type', th: c.th, en: c.en, alt: ALT.get(c.en), key: k });
     const extra = shuffle(POOL.map((p) => p[0]).filter((w) => !w.includes(' ') && !c.en.split(' ').includes(w))).slice(0, 2);
     return prep({ t: 'build', th: c.th, en: c.en, extra, key: k });
   }
@@ -428,7 +430,7 @@ function home() {
     <div class="kicker">${S.place ? `ระดับ ${S.place.level} · ` : ''}หน่วย ${UNITS.indexOf(nu) + 1} · บทที่ ${nu.lessons.findIndex((l) => l.id === nx.id) + 1}/${nu.lessons.length} · ${nu.level}</div>
     <h3>${esc(nx.title)}</h3><p>${esc(nx.th)}</p>
     <span class="btn">${Object.keys(S.done).length ? 'เรียนบทต่อไป' : 'เริ่มบทเรียนแรก'} ${I.play}</span>
-  </a>` : `<div class="card next"><div class="kicker">${S.place?.start > UNITS.length ? `ระดับ ${S.place.level} · เกินเนื้อหาคอร์สนี้แล้ว` : 'เรียนครบทุกบทแล้ว'}</div><h3>จบคอร์ส A0 → C1 แล้ว 🎉</h3><p>ต่อจากนี้ทบทวนทุกวันให้คำศัพท์ไม่หาย อ่านเรื่องจากไบเบิล และดูหนังหรือซีรีส์ ลองปิดซับดูทีละฉาก</p></div>`}
+  </a>` : `<div class="card next"><div class="kicker">${S.place?.start > UNITS.length ? `ระดับ ${S.place.level} · เกินเนื้อหาคอร์สนี้แล้ว` : 'เรียนครบทุกบทแล้ว'}</div><h3>จบคอร์ส A0 → C2 แล้ว 🎉</h3><p>ต่อจากนี้ทบทวนทุกวันให้คำศัพท์ไม่หาย อ่านเรื่องจากไบเบิล และดูหนังหรือซีรีส์ ลองปิดซับดูทีละฉาก</p></div>`}
   <a class="card rev" href="#/review">
     <div class="rev-ic">${I.review}</div>
     <div><h3>ทบทวนความจำ</h3><p>${d ? `${d} รายการถึงรอบทบทวนวันนี้` : deck ? 'ยังไม่ถึงรอบ แต่ฝึกเพิ่มได้เสมอ' : 'เรียนบทแรกแล้วคำศัพท์จะมาอยู่ที่นี่'}</p></div>
@@ -450,7 +452,7 @@ function home() {
 
 function path() {
   return `
-  <header class="page-h"><h1>เส้นทางสู่การพูดได้</h1><p>16 เดือน · 32 หน่วย · A0 → C1 · ม.ค. 2027 – เม.ย. 2028</p></header>
+  <header class="page-h"><h1>เส้นทางสู่การพูดได้</h1><p>18 เดือน · 36 หน่วย · A0 → C2 · ม.ค. 2027 – มิ.ย. 2028</p></header>
   <a class="card place-bar" href="#/test">${S.place
     ? `<span class="lv-badge">${S.place.level}</span><div><b>ระดับของคุณ: ${S.place.level}</b><small>${esc(unitName(S.place.start))} · แตะเพื่อดูผลหรือวัดใหม่</small></div>`
     : `<span class="lv-badge">?</span><div><b>ไม่แน่ใจว่าควรเริ่มตรงไหน?</b><small>วัดระดับก่อน แล้วข้ามหน่วยที่รู้แล้วได้เลย</small></div>`}</a>
@@ -510,7 +512,7 @@ function testPage() {
   <header class="page-h"><h1>วัดระดับภาษาอังกฤษ</h1><p>รู้ว่าควรเริ่มหน่วยไหน และห่างจากเป้าหมาย "ดูหนังรู้เรื่อง" แค่ไหน</p></header>
   <div class="card">
     <ul class="ticks">
-      <li>เริ่มจากง่ายที่สุด ถ้าทำได้ดีจะยากขึ้นทีละระดับ A0 → C1</li>
+      <li>เริ่มจากง่ายที่สุด ถ้าทำได้ดีจะยากขึ้นทีละระดับ A0 → C2</li>
       <li>ไม่ต้องเดา ไม่รู้ให้กด <b>"ไม่รู้"</b> ผลจะแม่นกว่า</li>
       <li>มีข้อฟังแล้วแปล ระดับสูงพูดเร็วแบบในหนัง เปิดเสียงด้วยนะ</li>
       <li>ใช้เวลา 3–15 นาที แล้วแต่ระดับ ทำซ้ำได้เสมอ</li>
