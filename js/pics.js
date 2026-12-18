@@ -260,14 +260,21 @@ const base = (w) => (w === 'has' ? 'have' : w === 'saw' ? 'see' // the past of s
   : w.length > 3 && [w.replace(/ies$/, 'y'), w.replace(/es$/, ''), w.replace(/s$/, ''),
     w.replace(/ied$/, 'y'), w.replace(/ed$/, ''), w.replace(/ed$/, 'e'), w.replace(/(.)\1ed$/, '$1')].find((b) => b !== w && KNOWN.has(b))) || w;
 
+// "just" pictures เพิ่ง (🆕) only next to a past action: "I've just eaten", "I just ate", "He's just left".
+// Otherwise it means แค่ ("I'm just tired", "just call me") and gets no picture, like "only".
+const PAST = new Set('ate eaten gone went left lost fell fallen done got gotten saw seen came made told said met heard found bought sent gave given took taken woke woken had been began begun brought caught won paid sold broke broken wrote written spoke spoken forgot forgotten'.split(' '));
+const justRecent = (raw, i) => !(raw[i - 1] === 'have' && ['should', 'could', 'would', 'might', 'must'].includes(raw[i - 2])) // "should have just gone" = แค่
+  && (['have', 'has', 'had'].includes(raw[i - 1])
+    || ((PAST.has(raw[i + 1]) || /ed$/.test(raw[i + 1] || '')) && !['am', 'are', 'was', 'were', 'be'].includes(raw[i - 1])));
+
 // "She drinks tea." → "👩 🥤 🍵" (English word order, longest phrase first)
 export function strip(en) {
-  const w = words(en).map(base), out = [];
+  const raw = words(en), w = raw.map(base), out = [];
   for (let i = 0; i < w.length;) {
     let n = Math.min(4, w.length - i);
     while (n > 1 && !MAP.has(w.slice(i, i + n).join(' '))) n--;
     const p = MAP.get(w.slice(i, i + n).join(' '));
-    if (p && !(n === 1 && QUIET.has(w[i]))) out.push(p);
+    if (p && !(n === 1 && (QUIET.has(w[i]) || (w[i] === 'just' && !justRecent(raw, i))))) out.push(p);
     i += n;
   }
   return out.join(' ');

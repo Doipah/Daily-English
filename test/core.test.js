@@ -65,6 +65,9 @@ test('every word has its own picture; sentences become picture rows', () => {
   assert.equal(strip('I go home at six.'), '🙋 🚶🏠');
   assert.equal(strip('is this'), ''); // "is" must not turn into "I"
   assert.ok(strip('I used to live in Bangkok.').includes(PIC['used to']), '"used" must not become "us"');
+  // just = เพิ่ง gets 🆕; just = แค่ gets no picture
+  for (const s of ["I've just eaten.", 'I just ate.', "He's just left.", 'She had just finished.']) assert.ok(strip(s).includes(PIC.just), s);
+  for (const s of ["I'm just tired.", "Relax, I'm just pulling your leg.", 'If you need anything, just call me.', "It's just a game.", 'We should have just gone to the gate.']) assert.ok(!strip(s).includes(PIC.just), s);
   const photos = ws.map(photo).filter(Boolean);
   assert.ok(photos.length > 70, 'most words have a real photo');
   for (const f of photos) assert.ok(existsSync(new URL('../' + f, import.meta.url)), `missing ${f}`);
