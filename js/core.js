@@ -65,7 +65,7 @@ export function words(s) {
   return s
     .toLowerCase()
     .replace(/[’‘]/g, "'")
-    .replace(/[a-z]+/g, (w) => BARE[w] || w) // phone keyboards often drop the apostrophe
+    .replace(/[a-z]+/g, (w) => BARE[w] || SPOKEN[w] || w) // phone keyboards often drop the apostrophe
     .replace(/\bcan't\b|\bcannot\b/g, 'can not')
     .replace(/\bwon't\b/g, 'will not')
     .replace(/n't\b/g, ' not')
@@ -79,6 +79,8 @@ export function words(s) {
     .filter(Boolean)
     .map((w) => NUMS[w] || w);
 }
+// Movie speech: "gonna" typed or heard counts the same as "going to".
+const SPOKEN = { gonna: 'going to', wanna: 'want to', gotta: 'got to', dunno: "don't know", lemme: 'let me', gimme: 'give me', kinda: 'kind of', sorta: 'sort of' };
 const BARE = Object.fromEntries("don't doesn't didn't isn't aren't wasn't weren't can't won't couldn't shouldn't wouldn't haven't hasn't i'm that's what's i've you've we've they've".split(' ').map((w) => [w.replace("'", ''), w]));
 const NUMS = Object.fromEntries('zero one two three four five six seven eight nine ten eleven twelve'.split(' ').map((w, i) => [String(i), w]));
 

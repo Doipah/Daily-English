@@ -2,13 +2,13 @@
 // the first band you don't pass is your level, and its first missed unit is where you start.
 // Each question is a normal `choice` step (opts[0] is correct) tagged with the unit it checks (u).
 // Listening items: `say` is played (at `rate`), the English is never shown, answers are Thai.
-// u: 25 = beyond this course (B2, movie-level English).
+// u: 29 = beyond this course (past B2).
 
 const L = (u, say, rate, opts) => ({ u, t: 'choice', tag: 'ฟังแล้วแปล', q: 'ฟังแล้วเลือกความหมาย', say, sayFirst: true, rate, opts });
 const C = (u, q, opts) => ({ u, t: 'choice', q, opts });
 
 export const PASS = 0.75;
-export const BEYOND = 25;
+export const BEYOND = 29;
 
 export const BANDS = [
   {
@@ -57,12 +57,12 @@ export const BANDS = [
   },
   {
     id: 'B2', qs: [
-      L(BEYOND, "I'm gonna grab a coffee. You want anything?", 1.1, ['ฉันจะไปซื้อกาแฟ เอาอะไรไหม', 'ฉันอยากได้กาแฟ คุณมีไหม', 'ฉันดื่มกาแฟไปแล้ว คุณล่ะ', 'คุณอยากไปกินกาแฟด้วยกันไหม']),
-      C(BEYOND, 'ในหนัง ตัวละครพูดว่า "I\'m so done with this job." หมายถึง', ['ฉันเบื่องานนี้เต็มทีแล้ว', 'ฉันทำงานนี้เสร็จแล้ว', 'ฉันชอบงานนี้มาก', 'ฉันเพิ่งได้งานนี้']),
-      L(BEYOND, "I would've called you if I'd known you were in town.", 1.05, ['ถ้ารู้ว่าคุณอยู่ในเมือง ฉันคงโทรหาไปแล้ว', 'ฉันโทรหาคุณแล้วแต่คุณไม่อยู่', 'ฉันจะโทรหาถ้าคุณมาที่เมือง', 'คุณควรโทรบอกฉันว่ามาที่เมือง']),
-      C(BEYOND, 'We ran ___ milk, so I went to the store.', ['out of', 'away from', 'into', 'over']),
-      C(BEYOND, '"Break a leg!" (พูดก่อนเพื่อนขึ้นแสดง) หมายถึง', ['ขอให้โชคดีนะ', 'ระวังขาหักนะ', 'รีบไปเร็ว ๆ', 'หยุดเดี๋ยวนี้']),
-      L(BEYOND, "Don't worry about it. It's not a big deal.", 1.1, ['ไม่ต้องห่วง ไม่ใช่เรื่องใหญ่', 'อย่ากังวล มันใหญ่มาก', 'ไม่ต้องห่วง เดี๋ยวฉันจัดการให้', 'อย่าคิดมาก มันยากนะ']),
+      L(25, "I'm gonna grab a coffee. You want anything?", 1.1, ['ฉันจะไปซื้อกาแฟ เอาอะไรไหม', 'ฉันอยากได้กาแฟ คุณมีไหม', 'ฉันดื่มกาแฟไปแล้ว คุณล่ะ', 'คุณอยากไปกินกาแฟด้วยกันไหม']),
+      C(28, 'ในหนัง ตัวละครพูดว่า "I\'m so done with this job." หมายถึง', ['ฉันเบื่องานนี้เต็มทีแล้ว', 'ฉันทำงานนี้เสร็จแล้ว', 'ฉันชอบงานนี้มาก', 'ฉันเพิ่งได้งานนี้']),
+      L(27, "I would've called you if I'd known you were in town.", 1.05, ['ถ้ารู้ว่าคุณอยู่ในเมือง ฉันคงโทรหาไปแล้ว', 'ฉันโทรหาคุณแล้วแต่คุณไม่อยู่', 'ฉันจะโทรหาถ้าคุณมาที่เมือง', 'คุณควรโทรบอกฉันว่ามาที่เมือง']),
+      C(26, 'We ran ___ milk, so I went to the store.', ['out of', 'away from', 'into', 'over']),
+      C(28, '"Break a leg!" (พูดก่อนเพื่อนขึ้นแสดง) หมายถึง', ['ขอให้โชคดีนะ', 'ระวังขาหักนะ', 'รีบไปเร็ว ๆ', 'หยุดเดี๋ยวนี้']),
+      L(28, "Don't worry about it. It's not a big deal.", 1.1, ['ไม่ต้องห่วง ไม่ใช่เรื่องใหญ่', 'อย่ากังวล มันใหญ่มาก', 'ไม่ต้องห่วง เดี๋ยวฉันจัดการให้', 'อย่าคิดมาก มันยากนะ']),
     ],
   },
 ];

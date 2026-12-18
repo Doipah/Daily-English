@@ -123,6 +123,26 @@ export const PIC = {
   'used to': '🔙🔁', "didn't use to": '🔙🚫', 'Did you use to...?': '🔙❓', 'not anymore': '🙅🔁', 'when I was a kid': '🧒🔙', 'grew up': '🌱🌳', hometown: '🏘️❤️', still: '🔁✅',
   'One day,': '1️⃣📅', suddenly: '⚡😮', 'At first,': '▶️🕐', 'In the end,': '📖🔚', 'Then what happened?': '➡️❓', "You're kidding!": '😜', "That's crazy!": '🤪', 'Seriously?': '🫢',
   'Guess what?': '🤭', 'get lost': '🗺️😵', stranger: '🕴️', scared: '😨', kind: '🤲❤️', lucky: '🍀✨', 'Long story short,': '📖✂️', "I'll never forget...": '🧠💖',
+  // u25
+  gonna: '🛤️➡️', wanna: '🥺➡️', 'gotta go': '🏃‍♂️🚶', 'Wanna come?': '🤗❓', "It's gonna be OK.": '🫂👌', "I don't wanna...": '🙅🥺', 'You gotta...': '🫵‼️', 'Are you gonna...?': '🫵🛤️❓',
+  dunno: '🤷🧠', lemme: '🙋✋', gimme: '🫴👈', kinda: '🤏〰️', sorta: '〰️🤔', 'See ya.': '👋😉', "'em": '👉👥', "'cause": '🔗💨',
+  'You OK?': '🫵👌❓', 'Got it.': '👌💡', 'Want some?': '🥺🫘', 'Been there.': '🛂🔁', 'Makes sense.': '🧩👌', 'you know': '🫵🧠', 'I mean': '🙋🧐', basically: '🔑💬',
+  'Whatcha doing?': '🤔🫵', 'Long day.': '🥱🌇', "I'm starving.": '🤤🍽️', 'No rush.': '🐢👌', 'Gotcha.': '🫡👌', 'Deal.': '🤝👍', 'my treat': '🍜🎁', "You're the best.": '🫵👑',
+  // u26
+  'figure out': '🧩💡', 'find out': '🔎❗', 'work out': '🧩✅', 'mess up': '🤦💥', 'give up': '🏳️😞', 'run out of': '⛽🚫', solution: '🔑🧩', 'the truth': '🪞',
+  'calm down': '😤⬇️', 'freak out': '😱🌀', 'cheer up': '😊⬆️', 'back off': '🫸😠', 'get over': '💔🩹', 'put up with': '😑🔊', 'break up': '💑💔', upset: '😢',
+  'show up': '🚪🙋', 'hang out': '👫🎳', 'come over': '🏡👋', 'make it': '👍📍', 'Come on!': '🙌🔥', 'look forward to': '🤩📅', 'call off': '📅❌', 'catch up': '☕💬',
+  'turn out': '🔄😮', 'go wrong': '⚙️💥', 'shut down': '💻⚫', 'back up': '☁️💾', 'sort out': '🗂️✅', 'hurry up': '⏩🏃', 'pull it off': '🎯🏆', 'just in time': '⏰🏁',
+  // u27
+  'should have': '🔙😔', "shouldn't have": '🤦🔙', 'could have': '🔙🤸', regret: '😣', earlier: '⏰⏪', 'too late': '⌛🚫', 'I told you so.': '☝️😏', 'What was I thinking?': '🤦‍♀️💭',
+  'must have': '🔍💯', "can't have": '🔍🚫', 'might have': '🔍🤔', 'must be': '🎯🤔', forgotten: '🧠💨', stolen: '🦹', 'fallen asleep': '😪', 'on purpose': '😈',
+  'If I had known': '🌦️🔙', 'would have': '💭🔙', "wouldn't have": '💭🚫', 'I wish I had...': '🙏🔙', 'If only...': '😢💭', differently: '🎨🔄', chance: '🚪🌟', harder: '📚🔥',
+  'missed the flight': '🛫😩', 'final call': '📢✈️', 'on silent': '🔕', rebook: '🔁🎫', "It's my fault.": '😓☝️', blame: '👉😠', 'at least': '🤏👍', 'It could have been worse.': '😮‍💨👌',
+  // u28
+  'piece of cake': '🍰👌', 'break a leg': '🦵🎭', 'under the weather': '🌧️🤒', 'cost an arm and a leg': '💪🦵💸', 'hit the road': '🛣️🚗', 'call it a day': '💼🛑', 'the last straw': '🌾😤', 'on the same page': '📄🤝',
+  'my bad': '🙇😬', 'no big deal': '🤷‍♂️👌', 'For real?': '👀‼️', chill: '🧊😌', "I'm in.": '✋🙋', "I'm done.": '😮‍💨🛑', 'You got this.': '🔥💪', "What's up with...?": '🤨👉',
+  'He said...': '👨💬', 'told me': '🗣️➡️🙋', 'told me to': '🗣️👉', 'told me not to': '🗣️🚫', 'asked me to': '🙏🧍', 'asked if': '❓🗣️', apparently: '👂📰', 'be like': '🎭💬',
+  'nail it': '🎯🔨', 'blew it': '💥😖', 'a disaster': '🌋', awkward: '🦗😶', 'Tell me everything.': '👂📖', 'Congrats!': '🎉👏', "I can't believe it.": '🙀', 'You deserve it.': '🏆😊',
 };
 
 // Words with a real photo in img/w/ (Pixabay, free to use, see docs/photo-credits.md).
@@ -162,6 +182,13 @@ const EXTRA = {
   problem: '❗', tokyo: '🗼', crash: '💥', walking: '👣', watching: '👀', reading: '📖', washing: '🧼', listening: '👂',
   cartoon: '📺', kid: '🧒', hair: '💇', shy: '🙈', street: '🛣️', pizza: '🍕', cinema: '🎦', thursday: '4️⃣',
   'old man': '👴', hate: '😤', traveling: '🧳', question: '❓',
+  // u25–u28 sentences
+  makes: '🔨', 'come on time': '🔜🚅', 'ran out of': '⛽🚫', 'found out': '🔎❗', 'gave up': '🏳️😞', 'broke up': '💑💔', 'went wrong': '⚙️💥', 'got over': '💔🩹',
+  'looking forward to': '🤩📅', 'figure it out': '🧩💡', 'mess it up': '🤦💥', 'sort it out': '🗂️✅', spider: '🕷️', demo: '🖥️', client: '🧑‍💼', file: '📁',
+  report: '📄', scary: '👻', game: '🕹️', perfect: '💯', complicated: '🧶', breath: '🌬️', time: '⌚', asked: '⁉️',
+  missed: '🥲', taxi: '🚕', bike: '🚲', job: '💼', fault: '⚠️', safe: '🛟', wish: '🌠', exam: '📝',
+  leg: '🦵', arm: '💪', stage: '🎭', news: '📰', honest: '😇', honesty: '😇', nervous: '😬', 'second interview': '🎙️2️⃣',
+  prepared: '📋', ceremony: '⛪', 'he was like': '🎭💬', 'she was like': '🎭💬',
 };
 
 const key = (s) => words(s).join(' ');

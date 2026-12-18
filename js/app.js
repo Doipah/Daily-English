@@ -2,7 +2,7 @@ import { UNITS, LEVELS, LESSONS, TARGET } from './course.js';
 import { CATS } from './vocab.js';
 import { BANDS, LEVEL_INFO, BEYOND, PASS, place } from './placement.js';
 import { STORIES } from './bible.js';
-import { clip } from './audio.js';
+import { clip, texts } from './audio.js';
 import {
   dayKey, addDays, daysBetween, streak, bestStreak, addXp,
   grade, newCard, dueKeys, sameSentence, speechScore, shuffle, words,
@@ -33,7 +33,7 @@ const today = () => dayKey();
 const xpToday = () => S.days[today()]?.xp || 0;
 const skipped = (u) => UNITS.indexOf(u) + 1 < (S.place?.start || 1); // tested out by the placement test
 const nextLesson = () => LESSONS.find((l) => !S.done[l.id] && !skipped(l.unit));
-const isOpen = (l) => !!S.done[l.id] || skipped(l.unit) || l.id === nextLesson()?.id;
+const isOpen = (l) => !!S.done[l.id] || skipped(l.unit || UNITS.find((u) => u.lessons?.includes(l))) || l.id === nextLesson()?.id; // map stones pass lessons without .unit
 const due = () => dueKeys(S.srs, today());
 
 // ── Helpers ───────────────────────────────────────────────────────
@@ -101,6 +101,35 @@ function say(text, rate = S.rate) {
   });
 }
 window.speechSynthesis?.getVoices(); // voices load async; warm the list
+
+// Offline voice: every clip saved into the Cache API; sw.js plays them from there when there's no internet.
+const AUDIO = 'daily-english-audio';
+let clips, dl = null; // dl = { n, total } while downloading
+const clipUrls = () => (clips ||= [...new Set([...texts()].map(clip))]);
+function offlineCard() {
+  const total = clipUrls().length, mb = Math.round(total * 0.018); // ponytail: ~18 KB a clip on average
+  if (dl) return `<b>กำลังดาวน์โหลดเสียง ${dl.n.toLocaleString()} / ${dl.total.toLocaleString()}</b><div class="bar"><i style="width:${Math.max(2, (100 * dl.n) / dl.total)}%"></i></div><small class="muted">อยู่หน้านี้หรือไปเรียนต่อก็ได้ ระหว่างนี้ต่อเน็ตไว้</small>`;
+  if (S.audioSaved >= total) return `<b>✓ เสียงพร้อมใช้ตอนไม่มีเน็ต</b><small class="muted">${total.toLocaleString()} คลิป ประมาณ ${mb} MB ในเครื่องนี้</small><button class="link" data-act="audio-del">ลบเสียงที่ดาวน์โหลดไว้</button>`;
+  return `<b>${S.audioSaved ? `ยังไม่ได้ดาวน์โหลดอีก ${(total - S.audioSaved).toLocaleString()} คลิป` : 'ฟังเสียงผู้ชายได้แม้ไม่มีเน็ต'}</b><small class="muted">ดาวน์โหลดเสียงทั้งหมดเก็บไว้ในเครื่อง ประมาณ ${mb} MB ควรต่อ Wi-Fi</small><button class="btn wide" data-act="audio-save">${S.audioSaved ? 'ดาวน์โหลดส่วนที่เหลือ' : 'ดาวน์โหลดเสียง'}</button>`;
+}
+const paintOffline = () => { const el = document.getElementById('offline'); if (el) el.innerHTML = offlineCard(); };
+async function saveAudio() {
+  if (dl) return;
+  if (!window.caches) return toast('เบราว์เซอร์นี้เก็บเสียงไว้ใช้ออฟไลน์ไม่ได้');
+  navigator.storage?.persist?.(); // ask the browser not to clear the clips when space runs low
+  const c = await caches.open(AUDIO), urls = clipUrls();
+  const have = new Set((await c.keys()).map((r) => r.url));
+  const todo = urls.filter((u) => !have.has(new URL(u, location.href).href));
+  let failed = 0;
+  dl = { n: urls.length - todo.length, total: urls.length }; paintOffline();
+  await Promise.all([...Array(6)].map(async () => {
+    for (let u; (u = todo.shift()); dl.n++, paintOffline()) {
+      try { const r = await fetch(u); if (!r.ok) throw r.status; await c.put(u, r); } catch { failed++; }
+    }
+  }));
+  dl = null; S.audioSaved = urls.length - failed; save(); paintOffline();
+  toast(failed ? `ยังขาดอีก ${failed} คลิป กดดาวน์โหลดอีกครั้งตอนเน็ตดี` : 'เสียงพร้อมใช้ตอนไม่มีเน็ตแล้ว');
+}
 
 let ac;
 function chime(ok) {
@@ -375,7 +404,7 @@ function home() {
     <div class="kicker">${S.place ? `ระดับ ${S.place.level} · ` : ''}หน่วย ${UNITS.indexOf(nu) + 1} · บทที่ ${nu.lessons.findIndex((l) => l.id === nx.id) + 1}/${nu.lessons.length} · ${nu.level}</div>
     <h3>${esc(nx.title)}</h3><p>${esc(nx.th)}</p>
     <span class="btn">${Object.keys(S.done).length ? 'เรียนบทต่อไป' : 'เริ่มบทเรียนแรก'} ${I.play}</span>
-  </a>` : `<div class="card next"><div class="kicker">${S.place?.start > UNITS.length ? `ระดับ ${S.place.level} · เกินเนื้อหาคอร์สนี้แล้ว` : 'เรียนครบทุกบทแล้ว'}</div><h3>จบคอร์ส A0 → B1 แล้ว 🎉</h3><p>ต่อจากนี้ทบทวนทุกวันให้คำศัพท์ไม่หาย อ่านเรื่องจากไบเบิล และดูหนังหรือซีรีส์ด้วยซับอังกฤษ</p></div>`}
+  </a>` : `<div class="card next"><div class="kicker">${S.place?.start > UNITS.length ? `ระดับ ${S.place.level} · เกินเนื้อหาคอร์สนี้แล้ว` : 'เรียนครบทุกบทแล้ว'}</div><h3>จบคอร์ส A0 → B2 แล้ว 🎉</h3><p>ต่อจากนี้ทบทวนทุกวันให้คำศัพท์ไม่หาย อ่านเรื่องจากไบเบิล และดูหนังหรือซีรีส์ ลองปิดซับดูทีละฉาก</p></div>`}
   <a class="card rev" href="#/review">
     <div class="rev-ic">${I.review}</div>
     <div><h3>ทบทวนความจำ</h3><p>${d ? `${d} รายการถึงรอบทบทวนวันนี้` : deck ? 'ยังไม่ถึงรอบ แต่ฝึกเพิ่มได้เสมอ' : 'เรียนบทแรกแล้วคำศัพท์จะมาอยู่ที่นี่'}</p></div>
@@ -397,7 +426,7 @@ function home() {
 
 function path() {
   return `
-  <header class="page-h"><h1>เส้นทางสู่การพูดได้</h1><p>12 เดือน · 24 หน่วย · A0 → B1 · ม.ค. – ธ.ค. 2027</p></header>
+  <header class="page-h"><h1>เส้นทางสู่การพูดได้</h1><p>14 เดือน · 28 หน่วย · A0 → B2 · ม.ค. 2027 – ก.พ. 2028</p></header>
   <a class="card place-bar" href="#/test">${S.place
     ? `<span class="lv-badge">${S.place.level}</span><div><b>ระดับของคุณ: ${S.place.level}</b><small>${esc(unitName(S.place.start))} · แตะเพื่อดูผลหรือวัดใหม่</small></div>`
     : `<span class="lv-badge">?</span><div><b>ไม่แน่ใจว่าควรเริ่มตรงไหน?</b><small>วัดระดับก่อน แล้วข้ามหน่วยที่รู้แล้วได้เลย</small></div>`}</a>
@@ -567,6 +596,8 @@ function me() {
   <div class="seg three">${[['auto', 'อัตโนมัติ', 'ตามมือถือ'], ['light', 'กลางวัน', 'พื้นสว่าง'], ['dark', 'กลางคืน', 'พื้นมืด ถนอมตา']].map(([v, n, m]) => `<button class="${S.theme === v ? 'on' : ''}" data-act="theme" data-v="${v}"><b>${n}</b><small>${m}</small></button>`).join('')}</div>
   <h2 class="sec">ความเร็วเสียงอ่าน</h2>
   <div class="seg three">${rates.map(([v, n]) => `<button class="${S.rate === v ? 'on' : ''}" data-act="rate" data-v="${v}"><b>${n}</b></button>`).join('')}</div>
+  <h2 class="sec">ใช้ตอนไม่มีเน็ต</h2>
+  <div class="card offline" id="offline">${offlineCard()}</div>
   ${SR ? '' : '<p class="muted small">เบราว์เซอร์นี้ไม่รองรับการตรวจเสียงพูด แนะนำ Chrome หรือ Safari (ยังฝึกพูดแบบตรวจเองได้)</p>'}
   <h2 class="sec">สำรองข้อมูล</h2>
   <div class="row-btns"><button class="btn ghost" data-act="export">ส่งออกไฟล์</button><button class="btn ghost" data-act="import">นำเข้าไฟล์</button></div>
@@ -752,6 +783,11 @@ const ACT = {
   },
   theme: (v) => { S.theme = v; save(); applyTheme(); render(); },
   rate: (v) => { S.rate = +v; save(); render(); say('This is my reading speed.'); },
+  'audio-save': () => saveAudio(),
+  'audio-del': async () => {
+    if (!confirm('ลบเสียงที่ดาวน์โหลดไว้? ดาวน์โหลดใหม่ได้ทุกเมื่อ')) return;
+    await caches.delete(AUDIO); S.audioSaved = 0; save(); paintOffline(); toast('ลบเสียงออฟไลน์แล้ว');
+  },
   export: () => {
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([JSON.stringify(S, null, 2)], { type: 'application/json' }));

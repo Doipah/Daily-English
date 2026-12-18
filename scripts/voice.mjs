@@ -3,19 +3,10 @@
 // Clips land in audio/, named by clip() in js/audio.js. Anything without a clip uses the browser voice.
 import { writeFileSync, existsSync, mkdirSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
-import { LESSONS } from '../js/course.js';
-import { CATS } from '../js/vocab.js';
-import { STORIES } from '../js/bible.js';
-import { BANDS } from '../js/placement.js';
-import { clip } from '../js/audio.js';
+import { clip, texts as all } from '../js/audio.js';
 
 const VOICE = 'nPczCjzI2devNBz1zQrb'; // "Brian": American male, clear narration
-export const texts = new Set(['This is my reading speed.']);
-const add = (s) => s && texts.add(s.trim());
-for (const l of LESSONS) { l.words.forEach((w) => add(w[0])); for (const s of l.steps) { add(s.en); add(s.say); (s.ex || []).forEach((x) => add(x[0])); } }
-CATS.forEach((c) => c.words.forEach((w) => add(w[0])));
-for (const st of STORIES) { st.words.forEach((w) => add(w[0])); st.lines.forEach((l) => add(l[0])); add(st.verse.en); }
-BANDS.forEach((b) => b.qs.forEach((q) => add(q.say)));
+export const texts = all();
 
 if (import.meta.url === pathToFileURL(process.argv[1]).href) await main();
 

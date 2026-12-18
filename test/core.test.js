@@ -43,7 +43,7 @@ test('answers and speech compare by words, contractions expanded', () => {
 });
 
 test('course content is well-formed', () => {
-  assert.equal(UNITS.length, 24);
+  assert.equal(UNITS.length, 28);
   const ids = new Set();
   for (const l of LESSONS) {
     assert.ok(!ids.has(l.id), `duplicate ${l.id}`); ids.add(l.id);
@@ -145,6 +145,9 @@ test('answers match with or without the apostrophe; can\'t = cannot, won\'t = wi
   assert.ok(sameSentence('I cant swim', "I can't swim."));
   assert.ok(sameSentence('I will not go', "I won't go."));
   assert.ok(sameSentence('im tired', "I'm tired."));
+  assert.ok(sameSentence("I'm going to call him", "I'm gonna call him."));
+  assert.ok(sameSentence('I dunno', "I don't know."));
+  assert.ok(!sameSentence('I want go', 'I wanna go'));
   assert.ok(sameSentence('I have been to Japan', "I've been to Japan."));
   assert.ok(sameSentence('ive been to Japan', "I've been to Japan."));
   assert.ok(sameSentence('I will call you', "I'll call you."));

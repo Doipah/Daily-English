@@ -385,3 +385,7 @@ h2.sec { font-size: 17px; margin: 26px 0 10px; }
 .note { margin-bottom: 16px; }
 .credit { margin-top: 18px; text-align: center; }
 .chip b { margin: 0 3px; }
+.offline { display: grid; gap: 6px; }
+.offline .bar { margin: 4px 0 0; }
+.offline .btn { margin-top: 6px; }
+.offline .link { margin: 6px 0 0; justify-self: start; }
