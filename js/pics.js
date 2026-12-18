@@ -24,6 +24,12 @@ export const PIC = {
   'take a shower': '🚿', 'have breakfast': '🍳', 'have lunch': '🥪', 'go to work': '🚌', 'go home': '🚶🏠', 'go to bed': '🛏️', then: '➡️',
 };
 
+// Words with a real photo in img/w/ (Pixabay, free to use, see docs/photo-credits.md).
+// Abstract words (I, my, what, then...) keep their emoji: a photo can't show them clearly.
+const PHOTOS = new Set(["run", "sleep", "eat", "work", "drink", "coffee", "water", "rice", "read", "book", "speak", "watch", "movie", "hot", "cold", "big", "small", "old", "good", "food", "house", "friend", "study", "at home", "at work", "in the morning", "at night", "he", "she", "teacher", "student", "doctor", "nurse", "developer", "tired", "happy", "busy", "office", "table", "phone", "airport", "cat", "Nice to meet you.", "expensive", "cheap", "late", "free", "bathroom", "Australia", "the UK", "get up", "live", "from home", "gym", "every morning", "on weekends", "start", "finish", "open", "close", "tea", "my boss", "my parents", "the shop", "go", "wash", "fix", "play", "homework", "bug", "by train", "take a shower", "have breakfast", "have lunch", "go to work", "go home", "go to bed"]);
+export const slug = (w) => w.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+export const photo = (en) => (PHOTOS.has(en) ? `img/w/${slug(en)}.jpg` : null);
+
 // Extra words that show up in sentences (picture row only, not vocabulary).
 const EXTRA = {
   thailand: '🇹🇭', bangkok: '🏙️', 'chiang mai': '🏔️', car: '🚗', football: '⚽', dinner: '🍝', breakfast: '🍳', lunch: '🥪',

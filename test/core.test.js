@@ -2,7 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { addDays, streak, bestStreak, addXp, grade, newCard, dueKeys, sameSentence, speechScore } from '../js/core.js';
 import { UNITS, LESSONS } from '../js/course.js';
-import { PIC, strip } from '../js/pics.js';
+import { PIC, strip, photo } from '../js/pics.js';
+import { existsSync } from 'node:fs';
 
 test('streak counts goal-met days; an unfinished today keeps yesterday alive', () => {
   const days = { '2027-01-01': { xp: 20, met: true }, '2027-01-02': { xp: 25, met: true }, '2027-01-03': { xp: 5, met: false } };
@@ -63,6 +64,9 @@ test('every word has its own picture; sentences become picture rows', () => {
   assert.equal(strip('She drinks tea.'), '👩 🥤 🍵');
   assert.equal(strip('I go home at six.'), '🙋 🚶🏠');
   assert.equal(strip('is this'), ''); // "is" must not turn into "I"
+  const photos = ws.map(photo).filter(Boolean);
+  assert.ok(photos.length > 70, 'most words have a real photo');
+  for (const f of photos) assert.ok(existsSync(new URL('../' + f, import.meta.url)), `missing ${f}`);
 });
 
 test('colored examples line up with their sentences', () => {

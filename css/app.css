@@ -280,14 +280,22 @@ h2.sec { font-size: 17px; margin: 26px 0 10px; }
 .wcards { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .wcard { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 14px 8px 12px; border-radius: 18px; background: var(--paper); box-shadow: var(--shadow); transition: transform .1s; }
 .wcard:active { transform: scale(.96); }
-.wcard .emo { font-size: 46px; line-height: 1.15; }
 .wcard b { font-size: 17px; }
 .wcard small { color: var(--muted); font-size: 13px; text-align: center; }
 .word-big { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 0 0 18px; }
 .word-big b { font-size: 32px; }
-.pic-big { font-size: 88px; line-height: 1.1; text-align: center; margin: 0 0 18px; }
+.pic-big { margin: 0 0 18px; }
 .opts.grid { grid-template-columns: 1fr 1fr; }
-.opts.grid .opt { position: relative; justify-content: center; font-size: 54px; line-height: 1.1; padding: 18px 8px; }
-.opts.grid .opt kbd { position: absolute; top: 8px; left: 8px; }
+.opts.grid .opt { position: relative; justify-content: center; padding: 6px; }
+.opts.grid .opt kbd { position: absolute; top: 10px; left: 10px; background: #fffd; z-index: 1; }
 .strip { font-size: 30px; letter-spacing: 4px; margin: -2px 0 8px; }
-.emo-sm { font-size: 22px; width: 28px; text-align: center; flex: none; }
+/* Photo (or emoji when a word has no photo) */
+.art { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 12px; background: #f3ece1; }
+.art.emo { display: grid; place-items: center; font-size: 46px; background: #fff4ea; }
+.wcard .art { margin-bottom: 6px; }
+.opts.grid .art { aspect-ratio: 1; border-radius: 11px; }
+.opts.grid .art.emo { font-size: 54px; }
+.pic-big .art { aspect-ratio: 16 / 10; border-radius: 20px; box-shadow: var(--shadow); }
+.pic-big .art.emo { font-size: 88px; }
+.art.sm { width: 44px; height: 44px; aspect-ratio: auto; flex: none; border-radius: 10px; }
+.art.sm.emo { font-size: 22px; }

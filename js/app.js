@@ -3,7 +3,7 @@ import {
   dayKey, addDays, daysBetween, streak, bestStreak, addXp,
   grade, newCard, dueKeys, sameSentence, speechScore, shuffle,
 } from './core.js';
-import { PIC, strip } from './pics.js';
+import { PIC, strip, photo } from './pics.js';
 
 // ── State (localStorage, single user) ─────────────────────────────
 const KEY = 'daily-english:v1';
@@ -104,11 +104,17 @@ const resetStep = () => Object.assign(run, { chosen: null, pick: [], typed: '', 
 
 // Every [en, th] word in the course, used for wrong options.
 const POOL = [...new Map(LESSONS.flatMap((l) => l.words)).entries()];
-const picWhy = (en, th) => `${PIC[en] || ''} ${en} = ${th}`.trim();
-// other pictured words for wrong options, this lesson's words first
-const near = (en, n, first = []) => [...new Set([...shuffle(first), ...shuffle(POOL)].map((w) => w[0]))].filter((e) => e !== en && PIC[e]).slice(0, n);
-const tapPic = ([en, th], first, key) => ({ t: 'choice', q: 'แตะภาพที่ตรงกับคำนี้', word: en, opts: [PIC[en], ...near(en, 3, first).map((e) => PIC[e])], say: en, sayFirst: true, why: picWhy(en, th), key });
-const nameIt = ([en, th], first, key) => ({ t: 'choice', q: 'ภาพนี้คือคำว่าอะไร?', pic: PIC[en], opts: [en, ...near(en, 2, first)], say: en, why: picWhy(en, th), key });
+const picWhy = (en, th) => `${photo(en) ? '' : PIC[en] || ''} ${en} = ${th}`.trim();
+// photo if we have one, else the emoji
+const art = (en, cls = 'art') => (photo(en) ? `<img class="${cls}" src="${photo(en)}" alt="" loading="lazy">` : `<span class="${cls} emo">${PIC[en] || '💬'}</span>`);
+// other pictured words for wrong options: this lesson's first, same kind (photo/emoji) first
+const near = (en, n, first = []) => {
+  const all = [...new Set([...shuffle(first), ...shuffle(POOL)].map((w) => w[0]))].filter((e) => e !== en && PIC[e]);
+  const same = (e) => !photo(e) === !photo(en);
+  return [...all.filter(same), ...all.filter((e) => !same(e))].slice(0, n);
+};
+const tapPic = ([en, th], first, key) => ({ t: 'choice', q: 'แตะภาพที่ตรงกับคำนี้', word: en, opts: [en, ...near(en, 3, first)], say: en, sayFirst: true, why: picWhy(en, th), key });
+const nameIt = ([en, th], first, key) => ({ t: 'choice', q: 'ภาพนี้คือคำว่าอะไร?', show: en, opts: [en, ...near(en, 2, first)], say: en, why: picWhy(en, th), key });
 
 function startLesson(l) {
   const [a, b] = shuffle(l.words.filter(([en]) => PIC[en]));
@@ -329,7 +335,7 @@ function reviewPage() {
   </div>
   ${list.length ? `<h2 class="sec">คลังของฉัน</h2><ul class="deck">${list.map((k) => {
     const c = S.srs[k], lv = Math.min(4, Math.ceil(c.box / 2));
-    return `<li><button class="sp sm" data-act="say" data-v="${esc(c.en)}" aria-label="ฟัง">${I.speaker}</button><span class="emo-sm">${c.kind === 'w' ? PIC[c.en] || '' : ''}</span><div><b>${esc(c.en)}</b><small>${esc(c.th)}</small></div>
+    return `<li><button class="sp sm" data-act="say" data-v="${esc(c.en)}" aria-label="ฟัง">${I.speaker}</button>${c.kind === 'w' ? art(c.en, 'art sm') : ''}<div><b>${esc(c.en)}</b><small>${esc(c.th)}</small></div>
       <span class="str" title="ความแม่น">${[1, 2, 3, 4].map((i) => `<i class="${i <= lv ? 'on' : ''}"></i>`).join('')}</span></li>`;
   }).join('')}</ul>` : ''}`;
 }
@@ -367,7 +373,7 @@ function me() {
 // Step views
 const opt = (s, o, i) => {
   const f = run.fb, cls = !f ? (run.chosen === o ? 'sel' : '') : o === s.opts[0] ? 'right' : run.chosen === o ? 'wrong' : '';
-  return `<button class="opt ${cls}" data-act="opt" data-v="${i}" ${f ? 'disabled' : ''}><kbd>${i + 1}</kbd><span>${esc(o)}</span></button>`;
+  return `<button class="opt ${cls}" data-act="opt" data-v="${i}" ${f ? 'disabled' : ''} ${s.word ? `aria-label="${esc(o)}"` : ''}><kbd>${i + 1}</kbd>${s.word ? art(o) : `<span>${esc(o)}</span>`}</button>`;
 };
 const spk = (en, cls = 'sp') => `<button class="${cls}" data-act="say" data-v="${esc(en)}" aria-label="ฟัง">${I.speaker}</button>`;
 // Sentence-part colors, shared by the formula blocks and the colored examples.
@@ -384,15 +390,15 @@ const picRow = (en) => { const p = strip(en); return p ? `<div class="strip" ari
 const VIEW = {
   cards: (s) => `<div class="tag teacher">คำศัพท์ใหม่</div><h2>${s.words.length} คำใหม่ในบทนี้</h2>
     <p class="hint left">ดูภาพ แตะการ์ดเพื่อฟังเสียง แล้วพูดตามออกเสียง</p>
-    <div class="wcards">${s.words.map(([en, th]) => `<button class="wcard" data-act="say" data-v="${esc(en)}"><span class="emo">${PIC[en] || '💬'}</span><b>${esc(en)}</b><small>${esc(th)}</small></button>`).join('')}</div>`,
+    <div class="wcards">${s.words.map(([en, th]) => `<button class="wcard" data-act="say" data-v="${esc(en)}">${art(en)}<b>${esc(en)}</b><small>${esc(th)}</small></button>`).join('')}</div>`,
   teach: (s) => `<div class="tag teacher">โน้ตจากครู</div><h2>${esc(s.title)}</h2>
     ${s.formula ? formula(s.formula) : ''}
     <p class="th">${nl(s.th)}</p>
     ${s.ex.some((x) => x[3]) ? '<p class="hint left">สีเดียวกัน = ส่วนเดียวกันของประโยค ดูว่าภาษาไทยกับอังกฤษเรียงต่างกันตรงไหน</p>' : ''}
     <ul class="ex">${s.ex.map(([en, th, er, tr]) => `<li>${spk(en)}<div><b class="en">${er ? colorEn(en, er) : esc(en)}</b><span>${tr ? colorTh(tr) : esc(th)}</span></div></li>`).join('')}</ul>`,
-  choice: (s) => `<div class="tag">${s.word || s.pic ? 'จับคู่ภาพ' : 'เลือกคำตอบ'}</div><h2 class="q">${esc(s.q)}</h2>
+  choice: (s) => `<div class="tag">${s.word || s.show ? 'จับคู่ภาพ' : 'เลือกคำตอบ'}</div><h2 class="q">${esc(s.q)}</h2>
     ${s.word ? `<div class="word-big">${spk(s.word)}<b>${esc(s.word)}</b></div>` : s.sayFirst ? `<div class="play sm">${spk(s.say)}</div>` : ''}
-    ${s.pic ? `<div class="pic-big">${s.pic}</div>` : ''}
+    ${s.show ? `<div class="pic-big">${art(s.show)}</div>` : ''}
     <div class="opts ${s.word ? 'grid' : ''}">${s.o.map((o, i) => opt(s, o, i)).join('')}</div>`,
   listen: (s) => `<div class="tag">ฟังแล้วเลือก</div><h2>คุณได้ยินประโยคไหน?</h2>
     <div class="play">${spk(s.en, 'big-sp')}<button class="slow" data-act="slow" data-v="${esc(s.en)}">ฟังช้า ๆ</button></div>
