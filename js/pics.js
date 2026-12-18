@@ -23,6 +23,46 @@ export const PIC = {
   start: '▶️', finish: '🏁', open: '🔓', close: '🔒', tea: '🍵', 'my boss': '👔', 'my parents': '👴👵', 'the shop': '🏪',
   go: '🚶', do: '🛠️', wash: '🧼', fix: '🔧', try: '💪', play: '🎮', homework: '📓', bug: '🐛', 'by train': '🚆',
   'take a shower': '🚿', 'have breakfast': '🍳', 'have lunch': '🥪', 'go to work': '🚌', 'go home': '🚶🏠', 'go to bed': '🛏️', then: '➡️',
+  // u5
+  "don't": '🚫', "doesn't": '⛔', know: '🧠', understand: '💡', want: '🥺', meat: '🥩', 'spicy food': '🌶️', smoke: '🚬',
+  'Yes, I do.': '🆗', "No, I don't.": '❌', cook: '🧑‍🍳', drive: '🚘', dog: '🐕', sport: '🏅', music: '🎵', kids: '👧👦',
+  when: '📅', 'what time': '🕒', why: '🤷', because: '🔗', mean: '🧐', 'What do you do?': '👷', subtitles: '🎞️', dinner: '🍝',
+  'free time': '🎨', 'How about you?': '↩️', 'Me too.': '👯', 'Me neither.': '🙅‍♂️🙅‍♀️', favorite: '⭐', 'action movie': '💥', 'horror movie': '👻', comedy: '😂',
+  // u6
+  apple: '🍎', egg: '🥚', idea: '💭', email: '📧', hour: '⌛', umbrella: '☂️', university: '🏛️', uniform: '🥋',
+  door: '🚪', window: '🪟', key: '🔑', car: '🚗', bank: '🏦', station: '🚉', meeting: '📊', 'the sun': '☀️',
+  bus: '🚍', country: '🌏', baby: '👶', tomato: '🍅', man: '🧔', woman: '👱‍♀️', child: '🧒', person: '🧍',
+  'this one': '🫴', 'that one': '🫱', these: '👐', those: '🔭', shirt: '👕', shoes: '👞', bag: '👜', 'How much are these?': '💵',
+  // u7
+  wait: '⏳', call: '📞', rain: '🌧️', 'look for': '🔍', 'listen to': '🎧', wear: '🧥', talk: '👄', 'right now': '⚡',
+  make: '🔨', write: '✍️', come: '🔜', dance: '💃', 'take a photo': '📸', swim: '🏊', sit: '🧘', chat: '💬',
+  usually: '🔂', 'at the moment': '⏲️', 'this week': '🗓️', 'Look!': '👁️', 'Listen!': '👂', stay: '🧳', 'on holiday': '🌴', project: '🗂️',
+  'What are you doing?': '👀❓', 'on my way': '🛣️', 'Hold on.': '✋', 'Sorry!': '🙇', traffic: '🚦', terrible: '😖', outside: '🌤️', leave: '💨',
+  // u8
+  'there is': '1️⃣', 'there are': '🔢', near: '📍', park: '🌳', hospital: '🏥', restaurant: '🍜', market: '🧺', 'shopping mall': '🏬',
+  under: '⬇️', 'next to': '↔️', between: '⏸️', behind: '🔙', 'in front of': '⏩', sofa: '🛋️', lamp: '🪔', chair: '💺',
+  'How many...?': '🧮', any: '❔', elevator: '🛗', 'parking lot': '🅿️', ATM: '🏧', 'Wi-Fi': '📶', floor: '🪜', pharmacy: '⚕️',
+  bedroom: '🛌', kitchen: '🥘', 'living room': '🖼️', apartment: '🌇', neighborhood: '🌆', quiet: '🤫', noisy: '📢', 'bus stop': '🚏',
+  // u9
+  can: '🤸', "can't": '🛑', sing: '🎤', 'play the guitar': '🎸', 'ride a bike': '🚴', well: '🎯', 'a little': '🤏', Chinese: '🇨🇳',
+  'Yes, I can.': '💯', "No, I can't.": '❎', hear: '🦻', see: '🧿', find: '🕵️', remember: '🎗️', believe: '🙏', anything: '🎲',
+  please: '🫶', help: '🆘', 'Sure.': '🤙', 'the bill': '🧾', menu: '📋', 'try on': '👚', 'say that again': '🔄', slowly: '🐌',
+  'Can I help you?': '💁', 'Here you are.': '🫳', 'For here or to go?': '🥡', 'iced coffee': '🧋', 'pay by card': '💳', cash: '💸', 'Of course.': '🤗', 'No problem.': '😎',
+  // u10
+  was: '⏮️', were: '⏪', yesterday: '⬅️', 'last night': '🌃', 'last week': '🔚', ago: '🦖', sick: '🤒', party: '🥳',
+  "wasn't": '🙃', "weren't": '😶', 'was born': '🐣', 'Where were you?': '🧭', boring: '😐', interesting: '🤩', difficult: '🧗', easy: '🍰',
+  'How was...?': '🗨️', weekend: '🏕️', 'It was great.': '🥰', 'not bad': '🙂', fun: '🎡', crowded: '🏟️', delicious: '🍱', beach: '🐚',
+  trip: '🏞️', 'Really?': '😮', 'Lucky you!': '🍀', with: '👭', room: '🗝️', 'the view': '🌉', beautiful: '🌸', 'all day': '🔆',
+  // u11
+  visit: '💐', clean: '🧽', walk: '👣', ask: '⁉️', arrive: '🛬', move: '🏗️', stop: '⏹️', 'last month': '🌘',
+  went: '🚶‍♀️', ate: '🍛', drank: '🍹', had: '🍩', 'got up': '🌞', took: '✊', made: '🧁', came: '👋',
+  bought: '🛒', met: '🫂', said: '🗯️', gave: '🎁', found: '🪙', lost: '😵‍💫', paid: '💲', thought: '☁️',
+  'What happened?': '😱', 'woke up': '🐓', slept: '💤', felt: '🌡️', forgot: '🤦', first: '🥇', 'after that': '2️⃣', finally: '🏆',
+  // u12
+  did: '🧰', "didn't": '✖️', 'on time': '🚅', miss: '🥲', answer: '☎️', message: '📩', 'sleep well': '😌', enough: '🟰',
+  'Yes, I did.': '☑️', "No, I didn't.": '🙅‍♀️', enjoy: '😁', 'have fun': '🎊', 'get home': '🛖', lock: '🔐', 'turn off': '📴', pass: '🎓',
+  'What did you do?': '🗒️', 'Where did you go?': '🌐', 'go out': '🕺', 'eat out': '🍣', 'go shopping': '🛍️', relax: '🧖', nothing: '🫙', concert: '🎶',
+  wedding: '💒', cousin: '👬', 'That sounds fun!': '🎈', 'What about you?': '🫵❓', 'Not really.': '🤨', 'Oh no!': '😩', 'a lot': '📈', 'all weekend': '☔',
 };
 
 // Words with a real photo in img/w/ (Pixabay, free to use, see docs/photo-credits.md).
@@ -39,22 +79,31 @@ const EXTRA = {
   thailand: '🇹🇭', bangkok: '🏙️', 'chiang mai': '🏔️', car: '🚗', football: '⚽', dinner: '🍝', breakfast: '🍳', lunch: '🥪',
   train: '🚆', bed: '🛏️', shower: '🚿', home: '🏡', shop: '🏪', boss: '👔', parents: '👴👵', sister: '👧', dishes: '🍽️',
   morning: '🌅', night: '🌙', great: '🌟', cats: '🐈',
+  // u5–u8 sentences: irregular plurals and -ing forms (strip() only folds -s / -es / -ies back to the word)
+  men: '🧔🧔', women: '👱‍♀️👱‍♀️', children: '🧒🧒', people: '🧍🧍', family: '👨‍👩‍👧', love: '😍', buy: '🛍️', hotel: '🏨', phuket: '🏝️',
+  working: '💼', waiting: '⏳', raining: '🌧️', 'looking for': '🔍', 'listening to': '🎧', talking: '👄', calling: '📞', wearing: '🧥',
+  writing: '✍️', 'taking a photo': '📸', swimming: '🏊', chatting: '💬', running: '🏃', sitting: '🧘', dancing: '💃', coming: '🔜',
+  sleeping: '😴', staying: '🧳', going: '🚶', driving: '🚘', leaving: '💨', cooking: '🧑‍🍳', drinking: '🥤',
+  // u9–u12 sentences (regular -ed forms fold back in base())
+  mall: '🏬', shopping: '🛍️', born: '🐣', weather: '⛅', nice: '😀', test: '📃', 'air conditioner': '❄️',
 };
 
 const key = (s) => words(s).join(' ');
 const MAP = new Map([...Object.entries(EXTRA), ...Object.entries(PIC)].map(([k, v]) => [key(k), v]));
 const KNOWN = new Set([...MAP.keys()].flatMap((k) => k.split(' ')));
-const QUIET = new Set(['in', 'on', 'at']); // too common to picture inside a sentence
+// too common to picture inside a sentence; "do/does" in questions and don't is a helper, not "ทำ"
+const QUIET = new Set(['in', 'on', 'at', 'do']);
 
-// drinks → drink, goes → go, studies → study, has → have
+// drinks → drink, goes → go, studies → study, has → have; worked → work, lived → live, studied → study, stopped → stop
 const base = (w) => (w === 'has' ? 'have'
-  : w.length > 3 && [w.replace(/ies$/, 'y'), w.replace(/es$/, ''), w.replace(/s$/, '')].find((b) => b !== w && KNOWN.has(b))) || w;
+  : w.length > 3 && [w.replace(/ies$/, 'y'), w.replace(/es$/, ''), w.replace(/s$/, ''),
+    w.replace(/ied$/, 'y'), w.replace(/ed$/, ''), w.replace(/ed$/, 'e'), w.replace(/(.)\1ed$/, '$1')].find((b) => b !== w && KNOWN.has(b))) || w;
 
 // "She drinks tea." → "👩 🥤 🍵" (English word order, longest phrase first)
 export function strip(en) {
   const w = words(en).map(base), out = [];
   for (let i = 0; i < w.length;) {
-    let n = 4;
+    let n = Math.min(4, w.length - i);
     while (n > 1 && !MAP.has(w.slice(i, i + n).join(' '))) n--;
     const p = MAP.get(w.slice(i, i + n).join(' '));
     if (p && !(n === 1 && QUIET.has(w[i]))) out.push(p);

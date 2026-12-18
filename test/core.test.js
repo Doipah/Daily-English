@@ -121,3 +121,28 @@ test('placement: first band not passed sets the level, its first miss sets the s
   const all = place([0, 1, 2, 3, 4].flatMap((b) => ok(b, [1, 2, 3, 4])));
   assert.equal(all.level, 'B2'); assert.equal(all.start, BEYOND);
 });
+
+test('bible stories: complete enough to read and to practice', async () => {
+  const { STORIES } = await import('../js/bible.js');
+  assert.equal(new Set(STORIES.map((s) => s.id)).size, STORIES.length, 'duplicate story id');
+  for (const s of STORIES) {
+    assert.ok(['OT', 'NT'].includes(s.part) && s.title && s.th && s.ref && s.emoji, s.id);
+    assert.ok(s.lines.length >= 8 && s.lines.every(([en, th]) => en && th), `${s.id}: lines`);
+    const text = s.lines.map((l) => l[0].toLowerCase()).join(' ');
+    for (const [en] of s.words) assert.ok(text.includes(en.toLowerCase().split(' ')[0].slice(0, 4)), `${s.id}: "${en}" not in the story`);
+    const buildable = s.lines.filter(([en]) => en.split(' ').length <= 8 && !/["“‘]/.test(en));
+    assert.ok(buildable.length >= 2, `${s.id}: needs 2 short lines without quotes for the build exercises`);
+    assert.ok(s.verse.en && s.verse.ref && s.verse.th, `${s.id}: verse`);
+    for (const q of s.qs) assert.equal(new Set(q.opts).size, 4, `${s.id}: ${q.q}`);
+  }
+});
+
+test('answers match with or without the apostrophe; can\'t = cannot, won\'t = will not', () => {
+  assert.ok(sameSentence('I dont like it', "I don't like it."));
+  assert.ok(sameSentence('she doesnt work', "She doesn't work."));
+  assert.ok(sameSentence('I cannot swim', "I can't swim."));
+  assert.ok(sameSentence('I cant swim', "I can't swim."));
+  assert.ok(sameSentence('I will not go', "I won't go."));
+  assert.ok(sameSentence('im tired', "I'm tired."));
+  assert.ok(!sameSentence('I like it', "I don't like it."));
+});

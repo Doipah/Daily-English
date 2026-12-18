@@ -65,6 +65,9 @@ export function words(s) {
   return s
     .toLowerCase()
     .replace(/[’‘]/g, "'")
+    .replace(/[a-z]+/g, (w) => BARE[w] || w) // phone keyboards often drop the apostrophe
+    .replace(/\bcan't\b|\bcannot\b/g, 'can not')
+    .replace(/\bwon't\b/g, 'will not')
     .replace(/n't\b/g, ' not')
     .replace(/'m\b/g, ' am')
     .replace(/'re\b/g, ' are')
@@ -74,6 +77,7 @@ export function words(s) {
     .filter(Boolean)
     .map((w) => NUMS[w] || w);
 }
+const BARE = Object.fromEntries("don't doesn't didn't isn't aren't wasn't weren't can't won't couldn't shouldn't wouldn't haven't hasn't i'm that's what's".split(' ').map((w) => [w.replace("'", ''), w]));
 const NUMS = Object.fromEntries('zero one two three four five six seven eight nine ten eleven twelve'.split(' ').map((w, i) => [String(i), w]));
 
 export const sameSentence = (a, b) => words(a).join(' ') === words(b).join(' ');

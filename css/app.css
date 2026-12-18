@@ -357,3 +357,31 @@ h2.sec { font-size: 17px; margin: 26px 0 10px; }
 [data-theme="dark"] .r-M { --c: #b7de5c; --t: #263313; } [data-theme="dark"] .r-X { --c: #ff8c8c; --t: #3d1c1c; }
 [data-theme="dark"] .r-Q { --c: #b5a0ff; --t: #2a2250; }
 [data-theme="dark"] .tag.teacher { color: #ffa173; }
+/* Bible stories */
+.stories { display: grid; gap: 10px; }
+.story { display: flex; gap: 14px; align-items: center; background: var(--paper); border-radius: 18px; padding: 12px 14px; box-shadow: var(--shadow); position: relative; }
+.story b { display: block; font-size: 16px; }
+.story small { display: block; font-size: 13px; }
+.story.read::after { content: "✓"; position: absolute; top: 10px; right: 12px; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: var(--ok); color: #fff; font-size: 12px; font-weight: 800; }
+.s-emo { flex: none; width: 54px; height: 54px; border-radius: 16px; display: grid; place-items: center; font-size: 30px; background: var(--peach); }
+.s-emo.big { width: 72px; height: 72px; font-size: 40px; border-radius: 20px; }
+.story-h { display: flex; gap: 14px; align-items: center; margin: 4px 0 16px; }
+.story-h h1 { font-size: 24px; line-height: 1.2; }
+.story-h p { color: var(--ink2); }
+.story-ctl { margin-bottom: 14px; }
+.story-ctl .btn { flex: 1; gap: 8px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
+.chip { padding: 6px 12px; border-radius: 99px; background: var(--paper); box-shadow: var(--shadow); font-size: 14px; color: var(--muted); }
+.chip b { color: var(--ink); }
+.lines { list-style: none; margin: 0 0 16px; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.lines li { display: flex; gap: 12px; align-items: flex-start; background: var(--paper); border-radius: 16px; padding: 12px; box-shadow: var(--shadow); transition: background .2s, outline-color .2s; outline: 2px solid transparent; }
+.lines li.now { background: var(--peach); outline-color: var(--coral); }
+.lines .en { display: block; font-size: 18px; line-height: 1.45; }
+.lines span { display: block; color: var(--ink2); font-size: 15px; margin-top: 2px; }
+.lines.hide-th span { display: none; }
+.verse { margin-bottom: 12px; }
+.verse .en { display: block; font-style: italic; line-height: 1.5; }
+.verse span { display: block; color: var(--ink2); font-size: 14px; margin-top: 4px; }
+.note { margin-bottom: 16px; }
+.credit { margin-top: 18px; text-align: center; }
+.chip b { margin: 0 3px; }

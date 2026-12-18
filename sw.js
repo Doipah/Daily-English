@@ -1,6 +1,6 @@
 // ponytail: network-first, cache as offline fallback. Fresh code online, still works offline.
 const CACHE = 'daily-english';
-const SHELL = ['./', 'index.html', 'css/app.css', 'js/app.js', 'js/core.js', 'js/course.js', 'js/pics.js', 'js/vocab.js', 'js/placement.js', 'manifest.webmanifest', 'icons/icon.svg'];
+const SHELL = ['./', 'index.html', 'css/app.css', 'js/app.js', 'js/core.js', 'js/course.js', 'js/pics.js', 'js/vocab.js', 'js/placement.js', 'js/bible.js', 'manifest.webmanifest', 'icons/icon.svg'];
 
 self.addEventListener('install', (e) => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL))); });
 self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));

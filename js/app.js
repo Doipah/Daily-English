@@ -1,9 +1,10 @@
 import { UNITS, LEVELS, LESSONS, TARGET } from './course.js';
 import { CATS } from './vocab.js';
 import { BANDS, LEVEL_INFO, BEYOND, PASS, place } from './placement.js';
+import { STORIES } from './bible.js';
 import {
   dayKey, addDays, daysBetween, streak, bestStreak, addXp,
-  grade, newCard, dueKeys, sameSentence, speechScore, shuffle,
+  grade, newCard, dueKeys, sameSentence, speechScore, shuffle, words,
 } from './core.js';
 import { PIC, strip, photo } from './pics.js';
 
@@ -53,6 +54,7 @@ const I = {
   lock: ic('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>'),
   play: ic('<path d="M8 5l11 7-11 7z" fill="currentColor"/>'),
   grid: ic('<rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/>'),
+  book: ic('<path d="M2 4h6a4 4 0 0 1 4 4v12a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v12a3 3 0 0 1 3-3h7z"/>'),
   pen: ic('<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>'),
 };
 const LOGO = `<svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FF9A3D"/><stop offset="1" stop-color="#E2456B"/></linearGradient></defs><rect width="64" height="64" rx="18" fill="url(#lg)"/><path d="M15 43a17 17 0 0 1 34 0z" fill="#fff"/><path d="M11 48h42" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M32 11v6M17 18l4 4M47 18l-4 4" stroke="#FFE3A3" stroke-width="4" stroke-linecap="round"/></svg>`;
@@ -194,6 +196,27 @@ function answerTest(ok) {
   render();
 }
 
+// Bible stories: key-word emoji join the picture map; practice is generated from the story lines.
+for (const st of STORIES) for (const [en, , e] of st.words) if (e) PIC[en] ??= e;
+const clean = (w) => w.replace(/^["'‘“(]+|[.,!?;:"'’”)]+$/g, '');
+function startStory(st) {
+  const L = st.lines.map(([en, th]) => ({ en, th }));
+  const others = (l) => shuffle(L.filter((x) => x !== l));
+  const short = shuffle(L.filter((l) => l.en.split(' ').length <= 8 && !/["“‘]/.test(l.en))).slice(0, 2);
+  const rest = shuffle(L.filter((l) => !short.includes(l)));
+  const extra = (l) => shuffle([...new Set(L.filter((x) => x !== l).flatMap((x) => x.en.split(' ').map(clean)))].filter((w) => w && !words(l.en).includes(words(w)[0]))).slice(0, 3);
+  const quiz = [
+    ...short.map((l) => ({ t: 'build', th: l.th, en: l.en, extra: extra(l) })),
+    ...rest.slice(0, 2).map((l) => ({ t: 'listen', en: l.en, opts: [l.en, ...others(l).slice(0, 2).map((x) => x.en)] })),
+    ...rest.slice(2, 3).map((l) => ({ t: 'choice', tag: 'ฟังแล้วแปล', q: 'ประโยคนี้แปลว่าอะไร?', say: l.en, sayFirst: true, opts: [l.th, ...others(l).slice(0, 2).map((x) => x.th)], why: `${l.en}\n= ${l.th}` })),
+    ...st.qs.map((q) => ({ t: 'choice', tag: 'เข้าใจเรื่อง', q: q.q, opts: q.opts })),
+    ...short.slice(0, 1).map((l) => ({ t: 'speak', en: l.en, th: l.th })),
+  ];
+  const queue = [{ t: 'cards', words: st.words.map(([en, th]) => [en, th]) }, ...quiz].map(prep);
+  run = { kind: 'bible', story: st, short, queue, pos: 0, total: queue.length, q: quiz.length, good: 0, miss: 0, firstOk: 0, graded: new Set() };
+  resetStep();
+}
+
 function startReview() {
   const d = due();
   const rest = Object.keys(S.srs).filter((k) => !d.includes(k)).sort((a, b) => S.srs[a].box - S.srs[b].box);
@@ -275,6 +298,11 @@ function finish() {
     S.done[r.id] ??= { at: today() };
     for (const [en, th] of r.lesson.words) S.srs['w:' + en] ??= { en, th, kind: 'w', ...newCard() };
     for (const s of r.lesson.steps) if (s.t === 'build' || s.t === 'type') S.srs['s:' + s.en] ??= { en: s.en, th: s.th, kind: 's', ...newCard() };
+  } else if (r.kind === 'bible') {
+    xp = 10 + (r.miss ? 0 : 5);
+    (S.bible ??= {})[r.story.id] = { at: today() };
+    for (const [en, th] of r.story.words) S.srs['w:' + en] ??= { en, th, kind: 'w', ...newCard() };
+    for (const l of r.short) S.srs['s:' + l.en] ??= { en: l.en, th: l.th, kind: 's', ...newCard() };
   } else if (r.kind === 'cat') {
     xp = 10 + (r.miss ? 0 : 5);
     for (const [en, th] of r.words) S.srs['w:' + en] ??= { en, th, kind: 'w', ...newCard() };
@@ -434,6 +462,51 @@ function placeCard(p) {
     <h3 class="sec sm">เป้าหมายดูหนังของคุณ</h3>${ladder(p.level)}`;
 }
 
+function biblePage() {
+  const read = (id) => S.bible?.[id];
+  const n = STORIES.filter((st) => read(st.id)).length;
+  const card = (st) => `<a class="story ${read(st.id) ? 'read' : ''}" href="#/bible/${st.id}"><span class="s-emo">${st.emoji}</span>
+    <div><b>${esc(st.title)}</b><small>${esc(st.th)}</small><small class="muted">${esc(st.ref)} · ${st.level}</small></div></a>`;
+  return `
+  <header class="page-h"><h1>อังกฤษจากพระคัมภีร์</h1><p>${STORIES.length} เรื่องจากไบเบิล เล่าด้วยอังกฤษง่าย ๆ · อ่าน ฟัง แปล พูดตาม${n ? ` · อ่านแล้ว ${n}` : ''}</p></header>
+  ${[['OT', 'พันธสัญญาเดิม', 'Old Testament'], ['NT', 'พันธสัญญาใหม่', 'New Testament']].map(([p, th, en]) => {
+    const list = STORIES.filter((st) => st.part === p);
+    return list.length ? `<h2 class="sec">${th} <small class="muted">${en}</small></h2><div class="stories">${list.map(card).join('')}</div>` : '';
+  }).join('')}
+  <p class="muted small credit">ข้อพระคัมภีร์ภาษาอังกฤษจาก World English Bible (สาธารณสมบัติ) · เนื้อเรื่องและคำแปลไทยเรียบเรียงใหม่เพื่อการเรียนภาษา</p>`;
+}
+
+let hideTh = false;
+function storyPage(st) {
+  return `
+  <a class="back" href="#/bible">‹ ทุกเรื่อง</a>
+  <header class="story-h"><span class="s-emo big">${st.emoji}</span><div><h1>${esc(st.title)}</h1><p>${esc(st.th)}</p><small class="muted">${esc(st.ref)} · ระดับ ${st.level}</small></div></header>
+  <div class="row-btns story-ctl">
+    <button class="btn" data-act="read-all">${I.speaker} ฟังทั้งเรื่อง</button>
+    <button class="btn ghost" data-act="toggle-th">${hideTh ? 'แสดงคำแปล' : 'ซ่อนคำแปล'}</button>
+  </div>
+  <div class="chips">${st.words.map(([en, th]) => `<button class="chip" data-act="say" data-v="${esc(en)}">${PIC[en] || ''} <b>${esc(en)}</b> ${esc(th)}</button>`).join('')}</div>
+  <ol class="lines ${hideTh ? 'hide-th' : ''}">${st.lines.map(([en, th], i) => `<li data-i="${i}">${spk(en)}<div><b class="en">${esc(en)}</b><span>${esc(th)}</span></div></li>`).join('')}</ol>
+  <div class="card verse"><div class="kicker">ข้อพระคัมภีร์ · ${esc(st.verse.ref)}</div>
+    <div class="phrase-row">${spk(st.verse.en)}<div><b class="en">${esc(st.verse.en)}</b><span>${esc(st.verse.th)}</span></div></div></div>
+  ${st.point ? `<div class="card note"><div class="tag teacher">โน้ตจากครู</div><p>${nl(st.point.th)}</p></div>` : ''}
+  <button class="btn wide" data-act="story-go" data-v="${st.id}">ฝึกเรื่องนี้ ${I.play}</button>`;
+}
+
+// Read a list of lines in order, highlighting the one being spoken.
+function readAll(lines) {
+  if (!window.speechSynthesis) return;
+  speechSynthesis.cancel();
+  lines.forEach((text, i) => {
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'en-US'; u.rate = S.rate;
+    const v = voice(); if (v) u.voice = v;
+    u.onstart = () => document.querySelectorAll('.lines li').forEach((li) => li.classList.toggle('now', +li.dataset.i === i));
+    u.onend = () => i === lines.length - 1 && document.querySelector('.lines li.now')?.classList.remove('now');
+    speechSynthesis.speak(u);
+  });
+}
+
 function wordsPage() {
   const n = CATS.reduce((a, c) => a + c.words.length, 0);
   return `
@@ -574,11 +647,11 @@ function runView() {
     const { xp, acc, justMet, streak: st } = run.result, left = Math.max(0, S.goal - xpToday());
     return `<div class="finish">
       <div class="sunburst">${BIG_SUN}</div>
-      <h1>${{ lesson: 'จบบทเรียนแล้ว!', cat: 'ฝึกคำศัพท์เสร็จแล้ว!' }[run.kind] || 'ทบทวนเสร็จแล้ว!'}</h1>
-      <p class="muted">${run.kind === 'lesson' ? `${esc(run.lesson.title)} · ${esc(run.lesson.th)}` : run.kind === 'cat' ? esc(run.cat.th) : 'ความจำของคุณแน่นขึ้นอีกนิด'}</p>
+      <h1>${{ lesson: 'จบบทเรียนแล้ว!', cat: 'ฝึกคำศัพท์เสร็จแล้ว!', bible: 'จบเรื่องนี้แล้ว!' }[run.kind] || 'ทบทวนเสร็จแล้ว!'}</h1>
+      <p class="muted">${run.kind === 'lesson' ? `${esc(run.lesson.title)} · ${esc(run.lesson.th)}` : run.kind === 'cat' ? esc(run.cat.th) : run.kind === 'bible' ? `${esc(run.story.title)} · ${esc(run.story.th)}` : 'ความจำของคุณแน่นขึ้นอีกนิด'}</p>
       <div class="trio"><div><b>+${xp}</b><small>XP</small></div><div><b>${acc}%</b><small>แม่นยำ</small></div><div><b>${st}</b><small>วันติดต่อกัน</small></div></div>
       ${justMet ? `<div class="banner">${I.sun} ถึงเป้าหมายวันนี้แล้ว! สตรีค ${st} วัน</div>` : left ? `<p class="muted">อีก ${left} XP ถึงเป้าหมายวันนี้</p>` : ''}
-      ${run.kind === 'lesson' ? '<p class="muted small">คำศัพท์และประโยคจากบทนี้เข้าคลังทบทวนแล้ว</p>' : run.kind === 'cat' ? `<p class="muted small">คำศัพท์ ${run.words.length} คำเข้าคลังทบทวนแล้ว</p>` : ''}
+      ${run.kind === 'lesson' ? '<p class="muted small">คำศัพท์และประโยคจากบทนี้เข้าคลังทบทวนแล้ว</p>' : run.kind === 'cat' ? `<p class="muted small">คำศัพท์ ${run.words.length} คำเข้าคลังทบทวนแล้ว</p>` : run.kind === 'bible' ? '<p class="muted small">คำศัพท์และประโยคจากเรื่องนี้เข้าคลังทบทวนแล้ว</p>' : ''}
       <button class="btn" data-act="home">ไปต่อ</button>
     </div>`;
   }
@@ -596,7 +669,9 @@ function runView() {
 function render() {
   const [, page = '', arg, sub] = location.hash.split('/');
   const cat = page === 'words' && CATS.find((c) => c.id === arg);
-  const full = page === 'lesson' || (['review', 'test'].includes(page) && arg === 'go') || (!!cat && sub === 'go');
+  const story = page === 'bible' && STORIES.find((st) => st.id === arg);
+  const full = page === 'lesson' || (['review', 'test'].includes(page) && arg === 'go') || ((!!cat || !!story) && sub === 'go');
+  if (page !== 'bible') window.speechSynthesis?.cancel();
   document.body.classList.toggle('full', full);
   if (page === 'lesson') {
     const l = LESSONS.find((x) => x.id === arg);
@@ -605,6 +680,9 @@ function render() {
     $app.innerHTML = runView();
   } else if (page === 'test' && full) {
     if (run?.kind !== 'test') startTest();
+    $app.innerHTML = runView();
+  } else if (story && full) {
+    if (run?.kind !== 'bible' || run.story !== story) startStory(story);
     $app.innerHTML = runView();
   } else if (cat && sub === 'go') {
     if (run?.kind !== 'cat' || run.cat !== cat) startCat(cat);
@@ -615,10 +693,10 @@ function render() {
     $app.innerHTML = runView();
   } else {
     run = null;
-    $app.innerHTML = cat ? catPage(cat) : ({ path, words: wordsPage, review: reviewPage, me, test: testPage }[page] || home)();
+    $app.innerHTML = cat ? catPage(cat) : story ? storyPage(story) : ({ path, words: wordsPage, bible: biblePage, review: reviewPage, me, test: testPage }[page] || home)();
   }
   const n = due().length;
-  document.getElementById('tabs').innerHTML = [['', I.home, 'วันนี้'], ['path', I.map, 'เส้นทาง'], ['words', I.grid, 'คำศัพท์'], ['review', I.review, 'ทบทวน', n], ['me', I.user, 'ฉัน']]
+  document.getElementById('tabs').innerHTML = [['', I.home, 'วันนี้'], ['path', I.map, 'เส้นทาง'], ['words', I.grid, 'คำศัพท์'], ['bible', I.book, 'ไบเบิล'], ['review', I.review, 'ทบทวน', n], ['me', I.user, 'ฉัน']]
     .map(([p, icon, label, b]) => `<a href="#/${p}" class="${page === p ? 'on' : ''}">${icon}<span>${label}</span>${b ? `<i>${b}</i>` : ''}</a>`).join('');
   // auto-play the sentence once on listen steps
   const s = run && !run.result && step();
@@ -643,10 +721,13 @@ const ACT = {
   skip: () => { run.good++; next(); },
   quit: () => {
     if (!confirm('ออกจากบทเรียนนี้? ความคืบหน้าในบทนี้จะไม่ถูกบันทึก')) return;
-    const back = { cat: `#/words/${run.cat?.id}`, review: '#/review', test: '#/test' }[run.kind] || '#/path';
+    const back = { cat: `#/words/${run.cat?.id}`, review: '#/review', test: '#/test', bible: `#/bible/${run.story?.id}` }[run.kind] || '#/path';
     run = null; location.hash = back;
   },
-  home: () => { const back = { cat: `#/words/${run?.cat?.id}`, test: '#/path' }[run?.kind] || '#/'; run = null; location.hash = back; },
+  home: () => { const back = { cat: `#/words/${run?.cat?.id}`, test: '#/path', bible: `#/bible/${run?.story?.id}` }[run?.kind] || '#/'; run = null; location.hash = back; },
+  'story-go': (v) => { speechSynthesis?.cancel(); location.hash = `#/bible/${v}/go`; },
+  'read-all': () => readAll(STORIES.find((st) => st.id === location.hash.split('/')[2]).lines.map((l) => l[0])),
+  'toggle-th': () => { hideTh = !hideTh; document.querySelector('.lines')?.classList.toggle('hide-th', hideTh); document.querySelector('[data-act="toggle-th"]').textContent = hideTh ? 'แสดงคำแปล' : 'ซ่อนคำแปล'; },
   'test-go': () => { run = null; location.hash = '#/test/go'; },
   dunno: () => answerTest(false),
   'cat-go': (v) => { location.hash = `#/words/${v}/go`; },
