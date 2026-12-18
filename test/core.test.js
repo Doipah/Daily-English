@@ -1,0 +1,52 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { addDays, streak, bestStreak, addXp, grade, newCard, dueKeys, sameSentence, speechScore } from '../js/core.js';
+import { UNITS, LESSONS } from '../js/course.js';
+
+test('streak counts goal-met days; an unfinished today keeps yesterday alive', () => {
+  const days = { '2027-01-01': { xp: 20, met: true }, '2027-01-02': { xp: 25, met: true }, '2027-01-03': { xp: 5, met: false } };
+  assert.equal(streak(days, '2027-01-03'), 2);
+  assert.equal(streak(days, '2027-01-04'), 0); // missed the 3rd
+  assert.equal(bestStreak({ ...days, '2027-01-10': { xp: 20, met: true } }), 2);
+});
+
+test('addXp flags the moment the daily goal is reached', () => {
+  const days = {};
+  assert.equal(addXp(days, 15, 20, '2027-01-05'), false);
+  assert.equal(addXp(days, 10, 20, '2027-01-05'), true);
+  assert.equal(addXp(days, 10, 20, '2027-01-05'), false);
+  assert.deepEqual(days['2027-01-05'], { xp: 35, met: true });
+});
+
+test('Leitner review: right moves up a box, wrong resets, due order', () => {
+  const t = '2027-02-01';
+  assert.deepEqual(newCard(t), { box: 0, due: '2027-02-02' });
+  assert.deepEqual(grade({ box: 0 }, true, t), { box: 1, due: '2027-02-03' });
+  assert.deepEqual(grade({ box: 3 }, true, t), { box: 4, due: '2027-02-15' });
+  assert.deepEqual(grade({ box: 5 }, false, t), { box: 0, due: '2027-02-02' });
+  const srs = { a: { box: 2, due: '2027-02-01' }, b: { box: 0, due: '2027-01-30' }, c: { box: 0, due: '2027-02-05' } };
+  assert.deepEqual(dueKeys(srs, t), ['b', 'a']);
+  assert.equal(addDays('2027-12-31', 1), '2028-01-01');
+});
+
+test('answers and speech compare by words, contractions expanded', () => {
+  assert.ok(sameSentence("I'm hungry.", 'i am hungry'));
+  assert.ok(!sameSentence('They have a house big', 'They have a big house'));
+  assert.equal(speechScore("He isn't here.", 'he is not here').score, 1);
+  const s = speechScore('I study English every day.', 'I study English today');
+  assert.deepEqual(s.hits, [true, true, true, false, false]);
+});
+
+test('course content is well-formed', () => {
+  assert.equal(UNITS.length, 24);
+  const ids = new Set();
+  for (const l of LESSONS) {
+    assert.ok(!ids.has(l.id), `duplicate ${l.id}`); ids.add(l.id);
+    assert.ok(l.words.length, `${l.id} has no words`);
+    for (const s of l.steps) {
+      if (s.opts) assert.equal(new Set(s.opts).size, s.opts.length, `${l.id}: duplicate options`);
+      if (s.t === 'teach') assert.ok(s.th && s.ex.length, `${l.id}: teach needs Thai + examples`);
+      if (s.t === 'build') assert.ok(s.th && !/[.?!]$/.test(s.en), `${l.id}: build "${s.en}"`);
+    }
+  }
+});

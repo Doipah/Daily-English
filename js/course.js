@@ -1,0 +1,344 @@
+// Course content. 12-month path, CEFR-style A0 → B1, 2 units a month through 2027.
+// Units without `lessons` are on the roadmap but not written yet.
+//
+// Step types:
+//   teach  { title, formula?, th, ex: [[en, th]] }        teacher's explanation card
+//   choice { q, opts: [correct, ...wrong], why, say? }    multiple choice (opts shuffled at runtime)
+//   build  { th, en, extra: [...], why? }                 tap words to build the English sentence
+//   listen { en, opts: [correct, ...wrong], why? }        hear it, pick what you heard
+//   speak  { en, th }                                     say it out loud (speech recognition)
+
+export const TARGET = '2027-12-31';
+
+export const LEVELS = [
+  { id: 'A0', name: 'Foundation', th: 'ปูพื้นฐานโครงสร้างประโยค', months: 'ม.ค. – ก.พ. 2027' },
+  { id: 'A1', name: 'Beginner', th: 'สื่อสารเรื่องใกล้ตัว', months: 'มี.ค. – มิ.ย. 2027' },
+  { id: 'A2', name: 'Elementary', th: 'เล่าเรื่อง วางแผน เปรียบเทียบ', months: 'ก.ค. – ต.ค. 2027' },
+  { id: 'B1', name: 'Conversation', th: 'คุยได้จริง ที่ทำงานและเดินทาง', months: 'พ.ย. – ธ.ค. 2027' },
+];
+
+export const UNITS = [
+  // ───────────────────────────── A0 ─────────────────────────────
+  {
+    id: 'u1', level: 'A0', month: 'ม.ค. 2027',
+    title: 'Sentence building blocks', th: 'โครงสร้างประโยค: ประธาน + กริยา + กรรม',
+    goal: 'เรียงคำเป็นประโยคภาษาอังกฤษที่ถูกต้องได้ และรู้ว่าตรงไหนที่อังกฤษเรียงต่างจากไทย',
+    lessons: [
+      {
+        id: 'u1-1', title: 'Subject + Verb', th: 'ประธาน + กริยา',
+        words: [['I', 'ฉัน / ผม'], ['you', 'คุณ'], ['we', 'พวกเรา'], ['they', 'พวกเขา'], ['run', 'วิ่ง'], ['sleep', 'นอน'], ['eat', 'กิน'], ['work', 'ทำงาน']],
+        steps: [
+          {
+            t: 'teach', title: 'ทุกประโยคต้องมี 2 ส่วน', formula: 'S + V',
+            th: 'ประโยคภาษาอังกฤษทุกประโยคต้องมีอย่างน้อย 2 ส่วน คือ ประธาน (Subject = ใครหรืออะไร) และ กริยา (Verb = ทำอะไร)\n\nข่าวดีคือ ภาษาไทยก็เรียงแบบเดียวกัน "ฉัน + วิ่ง" ก็คือ "I + run" ประธานมาก่อน กริยาตามหลังเสมอ',
+            ex: [['I run.', 'ฉันวิ่ง'], ['You sleep.', 'คุณนอน'], ['We eat.', 'พวกเรากิน'], ['They work.', 'พวกเขาทำงาน']],
+          },
+          {
+            t: 'teach', title: 'ประธาน 4 ตัวแรกของเรา',
+            th: 'I = ฉัน / ผม (เขียนตัวใหญ่เสมอ แม้อยู่กลางประโยค)\nyou = คุณ\nwe = พวกเรา (รวมตัวเราด้วย)\nthey = พวกเขา (ไม่รวมตัวเรา)\n\nบทนี้ใช้ 4 คำนี้ก่อน ส่วน he / she / it มีกฎพิเศษ ครูจะสอนในหน่วยถัด ๆ ไป',
+            ex: [['I work.', 'ฉันทำงาน'], ['They run.', 'พวกเขาวิ่ง']],
+          },
+          { t: 'choice', q: '"พวกเรา" ในภาษาอังกฤษคือคำไหน?', opts: ['we', 'they', 'you', 'I'], why: 'we = พวกเรา (รวมผู้พูดด้วย) ส่วน they = พวกเขา (คนอื่น ไม่รวมเรา)' },
+          { t: 'choice', q: 'ข้อไหนเป็นประโยคที่ถูกต้อง?', opts: ['I sleep.', 'Sleep I.', 'i sleep.'], why: 'ประธาน (I) ต้องมาก่อนกริยา (sleep) และ I ต้องเขียนตัวพิมพ์ใหญ่เสมอ', say: 'I sleep.' },
+          { t: 'build', th: 'พวกเขาทำงาน', en: 'They work', extra: ['We', 'sleep'] },
+          { t: 'listen', en: 'We eat.', opts: ['We eat.', 'We sleep.', 'They eat.'] },
+          { t: 'build', th: 'คุณวิ่ง', en: 'You run', extra: ['I', 'eat'] },
+          { t: 'choice', q: '"They sleep." แปลว่าอะไร?', opts: ['พวกเขานอน', 'พวกเรานอน', 'พวกเขากิน'], why: 'They = พวกเขา, sleep = นอน', say: 'They sleep.' },
+          { t: 'speak', en: 'I work.', th: 'ฉันทำงาน' },
+        ],
+      },
+      {
+        id: 'u1-2', title: 'Subject + Verb + Object', th: 'ประธาน + กริยา + กรรม',
+        words: [['drink', 'ดื่ม'], ['coffee', 'กาแฟ'], ['water', 'น้ำ'], ['rice', 'ข้าว'], ['read', 'อ่าน'], ['book', 'หนังสือ'], ['speak', 'พูด'], ['English', 'ภาษาอังกฤษ'], ['watch', 'ดู'], ['movie', 'ภาพยนตร์ / หนัง']],
+        steps: [
+          {
+            t: 'teach', title: 'เพิ่ม "กรรม" ไว้หลังกริยา', formula: 'S + V + O',
+            th: 'กริยาหลายตัวต้องมี "สิ่งที่ถูกกระทำ" เราเรียกว่า กรรม (Object) และวางไว้หลังกริยาทันที\n\nเรียงเหมือนภาษาไทยเป๊ะ: ฉัน (S) + กิน (V) + ข้าว (O) = I + eat + rice',
+            ex: [['I drink coffee.', 'ฉันดื่มกาแฟ'], ['You read books.', 'คุณอ่านหนังสือ'], ['We speak English.', 'พวกเราพูดภาษาอังกฤษ'], ['They watch movies.', 'พวกเขาดูหนัง']],
+          },
+          {
+            t: 'teach', title: 'สองเรื่องเล็ก ๆ ที่ต่างจากไทย',
+            th: '1) ชื่อภาษาและสัญชาติขึ้นต้นด้วยตัวใหญ่เสมอ: English, Thai, Japanese\n\n2) ถ้าของมีหลายชิ้น ภาษาอังกฤษเติม -s ท้ายคำนาม (book → books) ทั้งที่ภาษาไทยไม่ต้องบอก ตอนนี้ให้จำเป็นวลีไปก่อน แล้วเราจะลงลึกในหน่วยคำนาม',
+            ex: [['I read books.', 'ฉันอ่านหนังสือ (หลายเล่ม)'], ['We speak Thai.', 'พวกเราพูดภาษาไทย']],
+          },
+          { t: 'choice', q: 'เติมคำ: I drink ___.', opts: ['water', 'sleep', 'they'], why: 'หลัง drink (ดื่ม) ต้องเป็นสิ่งที่ดื่มได้ = กรรม ส่วน sleep เป็นกริยา และ they เป็นประธาน วางตรงนี้ไม่ได้', say: 'I drink water.' },
+          { t: 'build', th: 'ฉันดื่มน้ำ', en: 'I drink water', extra: ['eat', 'We'] },
+          { t: 'choice', q: 'ข้อไหนเรียงถูก?', opts: ['They watch movies.', 'They movies watch.', 'Watch they movies.'], why: 'ลำดับคือ ประธาน → กริยา → กรรม: They (S) watch (V) movies (O)', say: 'They watch movies.' },
+          { t: 'build', th: 'พวกเราพูดภาษาอังกฤษ', en: 'We speak English', extra: ['Thai', 'they'] },
+          { t: 'listen', en: 'You read books.', opts: ['You read books.', 'You need books.', 'We read books.'] },
+          { t: 'build', th: 'พวกเขากินข้าว', en: 'They eat rice', extra: ['drink', 'I'] },
+          { t: 'speak', en: 'I speak English.', th: 'ฉันพูดภาษาอังกฤษ' },
+        ],
+      },
+      {
+        id: 'u1-3', title: 'Adjective + Noun', th: 'คำคุณศัพท์อยู่หน้าคำนาม',
+        words: [['hot', 'ร้อน'], ['cold', 'เย็น'], ['big', 'ใหญ่'], ['small', 'เล็ก'], ['new', 'ใหม่'], ['old', 'เก่า'], ['good', 'ดี'], ['food', 'อาหาร'], ['house', 'บ้าน'], ['friend', 'เพื่อน'], ['have', 'มี']],
+        steps: [
+          {
+            t: 'teach', title: 'จุดที่อังกฤษ "กลับด้าน" กับไทย', formula: 'Adjective + Noun',
+            th: 'คำคุณศัพท์ (Adjective) คือคำที่บอกลักษณะ เช่น ร้อน ใหญ่ ใหม่\n\nภาษาไทยวางไว้หลังคำนาม: บ้าน + ใหญ่\nภาษาอังกฤษวางไว้หน้าคำนาม: big + house\n\nนี่คือจุดที่คนไทยพลาดบ่อยมาก ให้นึกถึงคำว่า "hot coffee" ไว้เป็นตัวอย่างประจำใจ',
+            ex: [['hot coffee', 'กาแฟร้อน'], ['a big house', 'บ้านหลังใหญ่'], ['good food', 'อาหารดี ๆ'], ['new friends', 'เพื่อนใหม่']],
+          },
+          {
+            t: 'teach', title: 'ใส่ลงในประโยคได้ทั้งก้อน', formula: 'S + V + (Adj + N)',
+            th: 'คำคุณศัพท์กับคำนามรวมกันเป็น "ก้อนกรรม" ก้อนเดียว แล้ววางหลังกริยาตามสูตรเดิม\n\nI drink + hot coffee = ฉันดื่มกาแฟร้อน\nhave = มี เป็นกริยาที่ใช้บ่อยมาก',
+            ex: [['I drink hot coffee.', 'ฉันดื่มกาแฟร้อน'], ['They have a big house.', 'พวกเขามีบ้านหลังใหญ่'], ['We eat good food.', 'พวกเรากินอาหารดี ๆ']],
+          },
+          { t: 'choice', q: '"กาแฟเย็น" ภาษาอังกฤษคือ?', opts: ['cold coffee', 'coffee cold', 'cold the coffee'], why: 'คุณศัพท์ (cold) มาก่อนคำนาม (coffee) เสมอ', say: 'cold coffee' },
+          { t: 'build', th: 'ฉันมีเพื่อนใหม่', en: 'I have new friends', extra: ['old', 'drink'] },
+          { t: 'choice', q: 'ข้อไหนถูก?', opts: ['They have a big house.', 'They have a house big.', 'They big have a house.'], why: 'big ต้องอยู่หน้า house: a big house = บ้านหลังใหญ่', say: 'They have a big house.' },
+          { t: 'build', th: 'พวกเราดื่มกาแฟร้อน', en: 'We drink hot coffee', extra: ['cold', 'they'] },
+          { t: 'listen', en: 'We eat good food.', opts: ['We eat good food.', 'We eat food good.', 'We need good food.'] },
+          { t: 'choice', q: '"new" ตรงข้ามกับคำไหน?', opts: ['old', 'big', 'hot'], why: 'new = ใหม่ ↔ old = เก่า (big ↔ small, hot ↔ cold)' },
+          { t: 'speak', en: 'I drink cold water.', th: 'ฉันดื่มน้ำเย็น' },
+        ],
+      },
+      {
+        id: 'u1-4', title: 'Place + Time at the end', th: 'สถานที่และเวลาอยู่ท้ายประโยค',
+        words: [['study', 'เรียน'], ['at home', 'ที่บ้าน'], ['at work', 'ที่ทำงาน'], ['every day', 'ทุกวัน'], ['in the morning', 'ตอนเช้า'], ['at night', 'ตอนกลางคืน']],
+        steps: [
+          {
+            t: 'teach', title: '"ที่ไหน" แล้วค่อย "เมื่อไร"', formula: 'S + V + O + Place + Time',
+            th: 'ภาษาอังกฤษชอบวางข้อมูลเสริมไว้ท้ายประโยค และมีลำดับที่คนเจ้าของภาษาใช้กันคือ สถานที่ ก่อน เวลา\n\nI study English (S+V+O) + at home (ที่ไหน) + every day (เมื่อไร)',
+            ex: [['I work at home.', 'ฉันทำงานที่บ้าน'], ['We eat rice every day.', 'พวกเรากินข้าวทุกวัน'], ['They read books at night.', 'พวกเขาอ่านหนังสือตอนกลางคืน'], ['I study English at home every day.', 'ฉันเรียนภาษาอังกฤษที่บ้านทุกวัน']],
+          },
+          {
+            t: 'teach', title: 'วลีบอกที่และเวลาที่ใช้บ่อย',
+            th: 'ให้จำเป็นวลีทั้งก้อน เพราะคำบุพบท (at / in) มักแปลตรงตัวไม่ได้\n\nat home = ที่บ้าน\nat work = ที่ทำงาน\nevery day = ทุกวัน\nin the morning = ตอนเช้า (ใช้ in)\nat night = ตอนกลางคืน (ใช้ at)',
+            ex: [['in the morning', 'ตอนเช้า'], ['at night', 'ตอนกลางคืน'], ['every day', 'ทุกวัน']],
+          },
+          { t: 'choice', q: 'ข้อไหนเรียงถูก?', opts: ['I study English every day.', 'I every day study English.', 'Every day English I study.'], why: 'เวลา (every day) ไว้ท้ายประโยค หลัง S+V+O เสมอ (ไว้ต้นประโยคก็ได้ แต่ต้องเป็น "Every day, I study English.")', say: 'I study English every day.' },
+          { t: 'build', th: 'ฉันทำงานที่บ้าน', en: 'I work at home', extra: ['in', 'we'] },
+          { t: 'choice', q: 'เติมคำ: They read books ___ night.', opts: ['at', 'in', 'on'], why: 'at night = ตอนกลางคืน เป็นวลีตายตัว (แต่ตอนเช้าใช้ in the morning)', say: 'They read books at night.' },
+          { t: 'build', th: 'พวกเราเรียนภาษาอังกฤษทุกวัน', en: 'We study English every day', extra: ['night', 'they'] },
+          { t: 'listen', en: 'I drink coffee in the morning.', opts: ['I drink coffee in the morning.', 'I drink coffee at night.', 'We drink coffee in the morning.'] },
+          { t: 'build', th: 'ฉันดื่มกาแฟตอนเช้า', en: 'I drink coffee in the morning', extra: ['at', 'night'] },
+          { t: 'speak', en: 'I study English every day.', th: 'ฉันเรียนภาษาอังกฤษทุกวัน' },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'u2', level: 'A0', month: 'ม.ค. 2027',
+    title: 'Verb to be', th: 'Verb to be: am / is / are',
+    goal: 'บอกว่าตัวเองเป็นใคร รู้สึกอย่างไร อยู่ที่ไหน และแนะนำตัวสั้น ๆ ได้',
+    lessons: [
+      {
+        id: 'u2-1', title: 'am / is / are', th: 'be เปลี่ยนรูปตามประธาน',
+        words: [['he', 'เขา (ผู้ชาย)'], ['she', 'เธอ / เขา (ผู้หญิง)'], ['it', 'มัน (สิ่งของ สัตว์)'], ['teacher', 'ครู'], ['student', 'นักเรียน'], ['doctor', 'หมอ'], ['nurse', 'พยาบาล'], ['developer', 'นักพัฒนา'], ['Thai', 'คนไทย / ภาษาไทย']],
+        steps: [
+          {
+            t: 'teach', title: 'be = เป็น / อยู่ / คือ', formula: 'S + am / is / are',
+            th: 'be เป็นกริยาที่สำคัญที่สุดในภาษาอังกฤษ แปลได้ว่า เป็น / อยู่ / คือ\n\nแต่ be เปลี่ยนรูปตามประธาน:\nI → am\nyou / we / they → are\nhe / she / it → is',
+            ex: [['I am a teacher.', 'ฉันเป็นครู'], ['You are my friend.', 'คุณเป็นเพื่อนของฉัน'], ['We are Thai.', 'พวกเราเป็นคนไทย'], ['They are students.', 'พวกเขาเป็นนักเรียน']],
+          },
+          {
+            t: 'teach', title: 'he / she / it ใช้ is',
+            th: 'he = เขา (ผู้ชาย)\nshe = เธอ หรือ เขา (ผู้หญิง)\nit = มัน (สิ่งของ สัตว์ หรือสถานการณ์)\n\nและบอกอาชีพของคน 1 คน ต้องมี a (หรือ an) หน้าอาชีพเสมอ: He is a doctor. ห้ามพูดว่า He is doctor.',
+            ex: [['He is a doctor.', 'เขาเป็นหมอ'], ['She is a nurse.', 'เธอเป็นพยาบาล'], ['It is a cat.', 'มันเป็นแมว']],
+          },
+          { t: 'choice', q: 'I ___ a student.', opts: ['am', 'is', 'are'], why: 'I ใช้คู่กับ am เท่านั้น', say: 'I am a student.' },
+          { t: 'choice', q: 'They ___ my friends.', opts: ['are', 'is', 'am'], why: 'they (หลายคน) ใช้ are', say: 'They are my friends.' },
+          { t: 'choice', q: 'She ___ a nurse.', opts: ['is', 'are', 'am'], why: 'she / he / it ใช้ is', say: 'She is a nurse.' },
+          { t: 'build', th: 'เขา (ผู้ชาย) เป็นหมอ', en: 'He is a doctor', extra: ['are', 'she'] },
+          { t: 'listen', en: 'We are Thai.', opts: ['We are Thai.', 'We are tired.', 'They are Thai.'] },
+          { t: 'choice', q: 'เติมคำ: He is ___ doctor.', opts: ['a', 'the', '(ไม่ต้องใส่)'], why: 'บอกอาชีพของคน 1 คน ต้องมี a เสมอ: He is a doctor.', say: 'He is a doctor.' },
+          { t: 'build', th: 'พวกเขาเป็นนักเรียน', en: 'They are students', extra: ['is', 'teacher'] },
+          { t: 'speak', en: 'I am a developer.', th: 'ฉันเป็นนักพัฒนา' },
+        ],
+      },
+      {
+        id: 'u2-2', title: 'be + adjective', th: 'กับดัก "I hungry"',
+        words: [['hungry', 'หิว'], ['tired', 'เหนื่อย'], ['happy', 'มีความสุข'], ['busy', 'ยุ่ง'], ['right', 'ถูกต้อง'], ['today', 'วันนี้']],
+        steps: [
+          {
+            t: 'teach', title: 'ห้ามลืม be หน้าคำคุณศัพท์', formula: 'S + be + Adjective',
+            th: 'ภาษาไทยพูดว่า "ฉันหิว" ได้เลย แต่ภาษาอังกฤษต้องมี be คั่นทุกครั้ง\n\n✗ I hungry.\n✓ I am hungry.\n\nนี่คือข้อผิดพลาดอันดับหนึ่งของคนไทย ครูอยากให้ท่องไว้: "ความรู้สึกและลักษณะ ต้องมี be"',
+            ex: [['I am hungry.', 'ฉันหิว'], ['You are right.', 'คุณพูดถูก'], ['We are busy.', 'พวกเรายุ่ง'], ['It is hot today.', 'วันนี้อากาศร้อน']],
+          },
+          {
+            t: 'teach', title: 'เวลาพูดจริง คนมักย่อ',
+            th: "I am → I'm\nyou are → you're\nhe is → he's\nshe is → she's\nit is → it's\nwe are → we're\nthey are → they're\n\nฟังแล้วอาจได้ยินแค่เสียงสั้น ๆ ต่อท้าย ฝึกฟังให้ชินตั้งแต่วันนี้",
+            ex: [["I'm tired.", 'ฉันเหนื่อย'], ["She's happy.", 'เธอมีความสุข'], ["We're busy today.", 'วันนี้พวกเรายุ่ง']],
+          },
+          { t: 'choice', q: 'ข้อไหนถูก?', opts: ['I am tired.', 'I tired.', 'I is tired.'], why: 'ต้องมี be (am) คั่นระหว่าง I กับ tired', say: 'I am tired.' },
+          { t: 'choice', q: '"She\'s happy." ย่อมาจากอะไร?', opts: ['She is happy.', 'She are happy.', 'She happy.'], why: "she's = she is", say: "She's happy." },
+          { t: 'build', th: 'วันนี้อากาศร้อน', en: 'It is hot today', extra: ['cold', 'are'], why: 'เรื่องอากาศใช้ It เป็นประธาน: It is hot. (ภาษาไทยไม่มีประธานตรงนี้ แต่อังกฤษต้องมี)' },
+          { t: 'listen', en: "I'm hungry.", opts: ["I'm hungry.", "I'm angry.", "I'm happy."], why: 'hungry (หิว) กับ angry (โกรธ) เสียงคล้ายกันมาก ฟังเสียง h ตอนต้น' },
+          { t: 'build', th: 'พวกเรายุ่ง', en: 'We are busy', extra: ['is', 'happy'] },
+          { t: 'choice', q: 'เติมคำ: The coffee ___ cold.', opts: ['is', 'are', 'am'], why: 'the coffee = สิ่งเดียว แทนได้ด้วย it จึงใช้ is', say: 'The coffee is cold.' },
+          { t: 'speak', en: "We're busy today.", th: 'วันนี้พวกเรายุ่ง' },
+        ],
+      },
+      {
+        id: 'u2-3', title: 'be + place', th: 'be แปลว่า "อยู่"',
+        words: [['office', 'ออฟฟิศ'], ['table', 'โต๊ะ'], ['phone', 'โทรศัพท์'], ['airport', 'สนามบิน'], ['cat', 'แมว'], ['in', 'ใน'], ['on', 'บน'], ['at', 'ที่']],
+        steps: [
+          {
+            t: 'teach', title: 'บอกว่าอยู่ที่ไหน', formula: 'S + be + Place',
+            th: 'be ยังแปลว่า "อยู่" ได้ด้วย ใช้บอกตำแหน่ง\n\nฉัน + อยู่ + ที่บ้าน = I + am + at home\n\nสังเกตว่าภาษาอังกฤษไม่มีคำว่า "อยู่" แยกออกมา be ทำหน้าที่นั้นแทน',
+            ex: [['I am at work.', 'ฉันอยู่ที่ทำงาน'], ['She is in Bangkok.', 'เธออยู่ที่กรุงเทพฯ'], ['They are in the office.', 'พวกเขาอยู่ในออฟฟิศ'], ['The book is on the table.', 'หนังสืออยู่บนโต๊ะ']],
+          },
+          {
+            t: 'teach', title: 'in / on / at แบบเข้าใจง่าย',
+            th: 'in = อยู่ข้างใน หรือในเมือง / ประเทศ (in the box, in Bangkok)\non = อยู่บนพื้นผิว (on the table)\nat = อยู่ ณ จุดใดจุดหนึ่ง (at home, at work, at the airport)\n\nเคล็ดลับ: นึกภาพ in = กล่อง, on = โต๊ะ, at = หมุดบนแผนที่',
+            ex: [['in Bangkok', 'ในกรุงเทพฯ'], ['on the table', 'บนโต๊ะ'], ['at the airport', 'ที่สนามบิน']],
+          },
+          { t: 'choice', q: 'The phone is ___ the table.', opts: ['on', 'in', 'at'], why: 'วางบนพื้นผิวโต๊ะ ใช้ on', say: 'The phone is on the table.' },
+          { t: 'choice', q: 'We are ___ Bangkok.', opts: ['in', 'on', 'at'], why: 'เมืองและประเทศใช้ in', say: 'We are in Bangkok.' },
+          { t: 'build', th: 'ฉันอยู่ที่ทำงาน', en: 'I am at work', extra: ['in', 'is'] },
+          { t: 'listen', en: 'They are at the airport.', opts: ['They are at the airport.', 'They are at the office.', 'There is an airport.'] },
+          { t: 'build', th: 'แมวอยู่บนโต๊ะ', en: 'The cat is on the table', extra: ['in', 'are'] },
+          { t: 'choice', q: '"เธออยู่ในออฟฟิศ" คือข้อไหน?', opts: ['She is in the office.', 'She in the office.', 'She are in the office.'], why: 'ต้องมี is (be ของ she) ทำหน้าที่ "อยู่"', say: 'She is in the office.' },
+          { t: 'speak', en: "I'm at home.", th: 'ฉันอยู่ที่บ้าน' },
+        ],
+      },
+      {
+        id: 'u2-4', title: 'Introduce yourself', th: 'my / your + แนะนำตัว',
+        words: [['name', 'ชื่อ'], ['my', 'ของฉัน'], ['your', 'ของคุณ'], ['his', 'ของเขา (ผู้ชาย)'], ['her', 'ของเธอ'], ['our', 'ของพวกเรา'], ['from', 'มาจาก'], ['Nice to meet you.', 'ยินดีที่ได้รู้จัก']],
+        steps: [
+          {
+            t: 'teach', title: 'คำบอกความเป็นเจ้าของ', formula: 'my / your / his / her / our / their + Noun',
+            th: 'ภาษาไทยพูดว่า "ชื่อ + ของฉัน" แต่ภาษาอังกฤษกลับด้าน วางเจ้าของไว้หน้า: my + name\n\nmy = ของฉัน, your = ของคุณ, his = ของเขา (ชาย), her = ของเธอ, our = ของพวกเรา, their = ของพวกเขา',
+            ex: [['My name is Nok.', 'ฉันชื่อนก'], ['Your English is good.', 'ภาษาอังกฤษของคุณดี'], ['His car is new.', 'รถของเขาใหม่'], ['Our team is great.', 'ทีมของเราเยี่ยมมาก']],
+          },
+          {
+            t: 'teach', title: 'ชุดแนะนำตัว 4 ประโยค',
+            th: 'ใช้แค่สิ่งที่เรียนมาทั้งหมด ก็แนะนำตัวได้แล้ว ลองกดฟังแล้วพูดตามทีละประโยค\n\nเมื่อมีคนพูดว่า "Nice to meet you." ให้ตอบว่า "Nice to meet you too."',
+            ex: [["Hi, I'm Nok.", 'สวัสดี ฉันชื่อนก'], ["I'm from Thailand.", 'ฉันมาจากประเทศไทย'], ["I'm a developer.", 'ฉันเป็นนักพัฒนา'], ['Nice to meet you.', 'ยินดีที่ได้รู้จัก']],
+          },
+          { t: 'choice', q: '"ชื่อของเธอ" ภาษาอังกฤษคือ?', opts: ['her name', 'she name', 'name her'], why: 'her = ของเธอ และวางไว้หน้าคำนาม (she ใช้เป็นประธานเท่านั้น)', say: 'her name' },
+          { t: 'build', th: 'ฉันมาจากประเทศไทย', en: 'I am from Thailand', extra: ['in', 'is'] },
+          { t: 'choice', q: 'มีคนพูดว่า "Nice to meet you." ควรตอบว่าอะไร?', opts: ['Nice to meet you too.', "I'm fine.", 'Yes, I am.'], why: 'ตอบรับด้วยประโยคเดิม + too (เช่นกัน)', say: 'Nice to meet you too.' },
+          { t: 'listen', en: 'My name is Ploy.', opts: ['My name is Ploy.', 'Her name is Ploy.', 'His name is Ploy.'] },
+          { t: 'build', th: 'ทีมของเราเยี่ยมมาก', en: 'Our team is great', extra: ['We', 'are'] },
+          { t: 'choice', q: 'His car ___ new.', opts: ['is', 'are', 'am'], why: 'his car = รถ 1 คัน (it) จึงใช้ is', say: 'His car is new.' },
+          { t: 'speak', en: "Hi, I'm from Thailand. Nice to meet you.", th: 'สวัสดี ฉันมาจากประเทศไทย ยินดีที่ได้รู้จัก' },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'u3', level: 'A0', month: 'ก.พ. 2027',
+    title: 'Negatives & questions', th: 'ปฏิเสธและคำถามด้วย be',
+    goal: 'ถาม-ตอบเรื่องพื้นฐาน (ชื่อ มาจากไหน ว่างไหม ราคาเท่าไร) และคุยครั้งแรกกับคนใหม่ได้',
+    lessons: [
+      {
+        id: 'u3-1', title: 'not', th: 'ปฏิเสธ: am not / isn\'t / aren\'t',
+        words: [['here', 'ที่นี่'], ['expensive', 'แพง'], ['cheap', 'ถูก (ราคา)'], ['late', 'สาย'], ['now', 'ตอนนี้']],
+        steps: [
+          {
+            t: 'teach', title: 'เติม not หลัง be', formula: 'S + be + not',
+            th: 'ทำประโยคปฏิเสธกับ be ง่ายมาก แค่เติม not ไว้หลัง am / is / are\n\nI am busy. → I am not busy. (ฉันไม่ยุ่ง)\n\nไม่ต้องเพิ่มคำอื่น ไม่ต้องสลับตำแหน่ง',
+            ex: [['I am not tired.', 'ฉันไม่เหนื่อย'], ['He is not here.', 'เขาไม่อยู่ที่นี่'], ['They are not students.', 'พวกเขาไม่ได้เป็นนักเรียน'], ['It is not expensive.', 'มันไม่แพง']],
+          },
+          {
+            t: 'teach', title: 'รูปย่อที่ได้ยินบ่อย',
+            th: "is not → isn't\nare not → aren't\nI am not → I'm not (ไม่มีคำว่า amn't)\n\nในบทสนทนาจริง รูปย่อเป็นธรรมชาติกว่ามาก",
+            ex: [["He isn't here.", 'เขาไม่อยู่ที่นี่'], ["We aren't late.", 'พวกเราไม่สาย'], ["I'm not busy now.", 'ตอนนี้ฉันไม่ยุ่ง']],
+          },
+          { t: 'choice', q: 'She ___ at home.', opts: ["isn't", "aren't", 'not'], why: "she ใช้ is → ปฏิเสธเป็น is not / isn't (จะใช้ not เฉย ๆ ไม่ได้ ต้องมี be)", say: "She isn't at home." },
+          { t: 'choice', q: 'I ___ hungry.', opts: ['am not', 'not', "isn't"], why: "I ใช้ am → I am not (หรือ I'm not)", say: 'I am not hungry.' },
+          { t: 'build', th: 'มันไม่แพง', en: 'It is not expensive', extra: ['cheap', 'are'] },
+          { t: 'choice', q: 'ข้อไหนถูก?', opts: ["We aren't late.", 'We not late.', "We isn't late."], why: "we ใช้ are → are not / aren't", say: "We aren't late." },
+          { t: 'listen', en: "He isn't here.", opts: ["He isn't here.", 'He is here.', "She isn't here."] },
+          { t: 'build', th: 'พวกเขาไม่อยู่ที่ทำงาน', en: 'They are not at work', extra: ['is', 'home'] },
+          { t: 'speak', en: "I'm not busy now.", th: 'ตอนนี้ฉันไม่ยุ่ง' },
+        ],
+      },
+      {
+        id: 'u3-2', title: 'Yes / No questions', th: 'คำถาม: สลับ be ไปไว้หน้า',
+        words: [['ready', 'พร้อม'], ['free', 'ว่าง'], ['tomorrow', 'พรุ่งนี้'], ['yes', 'ใช่'], ['no', 'ไม่ใช่']],
+        steps: [
+          {
+            t: 'teach', title: 'สลับตำแหน่ง แทนการเติม "ไหม"', formula: 'Be + S + ... ?',
+            th: 'ภาษาไทยเติม "ไหม" ท้ายประโยค แต่ภาษาอังกฤษ "สลับ" be ขึ้นไปไว้หน้าประธาน\n\nYou are busy. (คุณยุ่ง)\n→ Are you busy? (คุณยุ่งไหม)\n\nเวลาพูด ให้ขึ้นเสียงสูงตอนท้ายคำถาม',
+            ex: [['Are you busy?', 'คุณยุ่งไหม'], ['Is she a doctor?', 'เธอเป็นหมอไหม'], ['Is it expensive?', 'มันแพงไหม'], ['Are they at home?', 'พวกเขาอยู่บ้านไหม']],
+          },
+          {
+            t: 'teach', title: 'ตอบสั้นด้วย be ตัวเดิม',
+            th: "ตอบใช่: Yes, + ประธาน + be\nตอบไม่: No, + ประธาน + be + not\n\nข้อควรระวัง: คำตอบ Yes ห้ามย่อ\n✗ Yes, I'm.\n✓ Yes, I am.",
+            ex: [['Yes, I am.', 'ใช่'], ["No, I'm not.", 'ไม่ใช่'], ['Yes, she is.', 'ใช่ (เธอเป็น)'], ["No, it isn't.", 'ไม่ (มันไม่ใช่)']],
+          },
+          { t: 'choice', q: '___ you ready?', opts: ['Are', 'Is', 'Am'], why: 'ประธานคือ you จึงใช้ Are ขึ้นต้น', say: 'Are you ready?' },
+          { t: 'build', th: 'เธอเป็นหมอไหม', en: 'Is she a doctor', extra: ['Are', 'he'] },
+          { t: 'choice', q: '"Are you tired?" ตอบว่าใช่ ข้อไหนถูก?', opts: ['Yes, I am.', "Yes, I'm.", 'Yes, I is.'], why: "คำตอบ Yes ห้ามย่อ ต้องเป็น Yes, I am.", say: 'Yes, I am.' },
+          { t: 'choice', q: '"Is it cold?" ตอบว่าไม่ ข้อไหนถูก?', opts: ["No, it isn't.", "No, it aren't.", 'No, it not.'], why: "it ใช้ is → No, it isn't.", say: "No, it isn't." },
+          { t: 'listen', en: 'Are they at home?', opts: ['Are they at home?', 'They are at home.', 'Are you at home?'] },
+          { t: 'build', th: 'คุณพร้อมไหม', en: 'Are you ready', extra: ['Is', 'free'] },
+          { t: 'speak', en: 'Are you free tomorrow?', th: 'พรุ่งนี้คุณว่างไหม' },
+        ],
+      },
+      {
+        id: 'u3-3', title: 'Wh- questions', th: 'คำถาม What / Where / Who / How',
+        words: [['what', 'อะไร'], ['where', 'ที่ไหน'], ['who', 'ใคร'], ['how', 'อย่างไร'], ['How much is it?', 'ราคาเท่าไร'], ['bathroom', 'ห้องน้ำ'], ['fine', 'สบายดี']],
+        steps: [
+          {
+            t: 'teach', title: 'คำถามวางไว้หน้าสุด', formula: 'Wh- + be + S ?',
+            th: 'ภาษาไทยวางคำถามไว้ท้าย (คุณชื่ออะไร) แต่ภาษาอังกฤษวางไว้หน้าสุด แล้วตามด้วย be + ประธาน\n\nWhat (อะไร) + is + your name? = คุณชื่ออะไร',
+            ex: [['What is your name?', 'คุณชื่ออะไร'], ['Where are you from?', 'คุณมาจากไหน'], ['Who is he?', 'เขาคือใคร'], ['How are you?', 'คุณสบายดีไหม']],
+          },
+          {
+            t: 'teach', title: 'คำถาม 5 คำที่ใช้ทุกวัน',
+            th: "what = อะไร\nwhere = ที่ไหน\nwho = ใคร\nhow = อย่างไร / เป็นอย่างไร\nhow much = เท่าไร (ราคา)\n\nเวลาพูด What is มักย่อเป็น What's",
+            ex: [["What's this?", 'นี่คืออะไร'], ['How much is it?', 'ราคาเท่าไร'], ['Where is the bathroom?', 'ห้องน้ำอยู่ที่ไหน']],
+          },
+          { t: 'choice', q: '___ is your name?', opts: ['What', 'Where', 'Who'], why: 'ถามชื่อใช้ What (อะไร)', say: 'What is your name?' },
+          { t: 'choice', q: '___ are you from?', opts: ['Where', 'What', 'How'], why: 'มาจาก "ที่ไหน" ใช้ Where', say: 'Where are you from?' },
+          { t: 'build', th: 'เขาคือใคร', en: 'Who is he', extra: ['are', 'What'] },
+          { t: 'choice', q: '"How are you?" ควรตอบว่า?', opts: ["I'm fine, thank you.", "I'm from Thailand.", "I'm a teacher."], why: 'How are you? ถามว่าสบายดีไหม จึงตอบเรื่องความรู้สึก', say: "I'm fine, thank you." },
+          { t: 'listen', en: 'How much is it?', opts: ['How much is it?', 'How are you?', 'Who is it?'] },
+          { t: 'build', th: 'ห้องน้ำอยู่ที่ไหน', en: 'Where is the bathroom', extra: ['are', 'What'] },
+          { t: 'speak', en: 'Where are you from?', th: 'คุณมาจากไหน' },
+        ],
+      },
+      {
+        id: 'u3-4', title: 'First conversation', th: 'บทสนทนาแรก: เจอคนใหม่',
+        words: [['Nice to meet you too.', 'ยินดีที่ได้รู้จักเช่นกัน'], ['Australia', 'ออสเตรเลีย'], ['the UK', 'สหราชอาณาจักร (อังกฤษ)']],
+        steps: [
+          {
+            t: 'teach', title: 'ฟังบทสนทนานี้',
+            th: 'ทุกประโยคในบทสนทนานี้ใช้แค่สิ่งที่เราเรียนมา: be, ปฏิเสธ และคำถาม\n\nแค่นี้ก็คุยกับคนแปลกหน้าได้แล้ว กดฟังทีละบรรทัด แล้วพูดตามออกเสียง',
+            ex: [["Hi! I'm Ben. What's your name?", 'สวัสดี ผมเบน คุณชื่ออะไรครับ'], ["I'm Nok. Nice to meet you.", 'ฉันชื่อนก ยินดีที่ได้รู้จัก'], ['Nice to meet you too. Where are you from?', 'ยินดีที่ได้รู้จักเช่นกัน คุณมาจากไหน'], ["I'm from Thailand. Are you from the UK?", 'ฉันมาจากไทย คุณมาจากอังกฤษหรือเปล่า'], ["No, I'm not. I'm from Australia.", 'ไม่ใช่ครับ ผมมาจากออสเตรเลีย']],
+          },
+          { t: 'choice', q: 'Ben ถามว่า "What\'s your name?" Nok ควรตอบว่า?', opts: ["I'm Nok.", "I'm fine.", "I'm from Thailand."], why: "What's your name? ถามชื่อ จึงตอบ I'm + ชื่อ", say: "I'm Nok." },
+          { t: 'choice', q: '"Are you from the UK?" ถ้าไม่ใช่ ตอบว่า?', opts: ["No, I'm not.", "No, I amn't.", 'No, I not.'], why: "ไม่มีรูปย่อ amn't ใช้ I'm not", say: "No, I'm not." },
+          { t: 'build', th: 'คุณมาจากไหน', en: 'Where are you from', extra: ['is', 'What'] },
+          { t: 'listen', en: 'Nice to meet you too.', opts: ['Nice to meet you too.', 'Nice to meet you.', 'Nice to see you too.'] },
+          { t: 'build', th: 'ฉันไม่ได้มาจากออสเตรเลีย', en: 'I am not from Australia', extra: ['is', 'in'] },
+          { t: 'speak', en: "Hi! I'm Nok. Nice to meet you.", th: 'สวัสดี ฉันชื่อนก ยินดีที่ได้รู้จัก' },
+          { t: 'speak', en: "I'm from Thailand. Where are you from?", th: 'ฉันมาจากไทย คุณมาจากไหน' },
+        ],
+      },
+    ],
+  },
+  { id: 'u4', level: 'A0', month: 'ก.พ. 2027', title: 'Present simple', th: 'Present simple: I work / He works', goal: 'เล่ากิจวัตรประจำวันได้ และรู้ว่าเมื่อไรต้องเติม -s ที่กริยา (he works)' },
+
+  // ───────────────────────────── A1 ─────────────────────────────
+  { id: 'u5', level: 'A1', month: 'มี.ค. 2027', title: 'Do / Does questions', th: 'ปฏิเสธและคำถามด้วย do / does', goal: 'ถามเรื่องนิสัยและความชอบ: Do you like...? Does she work...?' },
+  { id: 'u6', level: 'A1', month: 'มี.ค. 2027', title: 'Nouns & articles', th: 'คำนาม a / an / the และพหูพจน์', goal: 'ใช้ a, an, the และ this / that / these / those ได้ถูกต้อง' },
+  { id: 'u7', level: 'A1', month: 'เม.ย. 2027', title: 'Present continuous', th: 'กำลังทำ: I am working', goal: 'บอกว่ากำลังทำอะไรอยู่ตอนนี้ และแยกจาก present simple ได้' },
+  { id: 'u8', level: 'A1', month: 'เม.ย. 2027', title: 'There is / There are', th: 'มี... (there is / are) และบอกตำแหน่ง', goal: 'บรรยายห้อง ออฟฟิศ หรือย่านที่อยู่ได้' },
+  { id: 'u9', level: 'A1', month: 'พ.ค. 2027', title: 'Can / Can\'t', th: 'ความสามารถและการขอร้อง', goal: 'บอกสิ่งที่ทำได้/ไม่ได้ และขออย่างสุภาพ: Can I...? Can you...?' },
+  { id: 'u10', level: 'A1', month: 'พ.ค. 2027', title: 'Was / Were', th: 'อดีตของ be', goal: 'เล่าว่าเมื่อวาน/สุดสัปดาห์เป็นอย่างไร: It was great.' },
+  { id: 'u11', level: 'A1', month: 'มิ.ย. 2027', title: 'Past simple', th: 'อดีต: -ed และกริยาผิดกฎ', goal: 'เล่าเรื่องที่เกิดขึ้นแล้วด้วยกริยาที่ใช้บ่อย 40 คำ' },
+  { id: 'u12', level: 'A1', month: 'มิ.ย. 2027', title: 'Did / Didn\'t', th: 'คำถามและปฏิเสธในอดีต', goal: 'ถาม-ตอบเรื่องที่ผ่านมา: Did you...? What did you do?' },
+
+  // ───────────────────────────── A2 ─────────────────────────────
+  { id: 'u13', level: 'A2', month: 'ก.ค. 2027', title: 'Future plans', th: 'อนาคต: will / be going to', goal: 'พูดถึงแผนและการตัดสินใจ: I\'m going to... / I\'ll...' },
+  { id: 'u14', level: 'A2', month: 'ก.ค. 2027', title: 'Comparing', th: 'เปรียบเทียบ: bigger / the best', goal: 'เปรียบเทียบสินค้า ที่เที่ยว และตัวเลือกต่าง ๆ ได้' },
+  { id: 'u15', level: 'A2', month: 'ส.ค. 2027', title: 'Daily routine', th: 'always / usually / never และกิจวัตร', goal: 'เล่าวันทำงานของตัวเองได้อย่างเป็นธรรมชาติ' },
+  { id: 'u16', level: 'A2', month: 'ส.ค. 2027', title: 'Some / any / much / many', th: 'นับได้ นับไม่ได้', goal: 'สั่งอาหาร ซื้อของ และถามปริมาณได้' },
+  { id: 'u17', level: 'A2', month: 'ก.ย. 2027', title: 'Present perfect', th: 'เคย / เพิ่ง: Have you ever...?', goal: 'เล่าประสบการณ์: I have been to Japan.' },
+  { id: 'u18', level: 'A2', month: 'ก.ย. 2027', title: 'Should / have to / must', th: 'คำแนะนำและความจำเป็น', goal: 'ให้คำแนะนำและพูดถึงกฎ/หน้าที่ได้' },
+  { id: 'u19', level: 'A2', month: 'ต.ค. 2027', title: 'Pronouns & possessives', th: 'me / him / mine / yours', goal: 'ใช้สรรพนามครบทุกตำแหน่ง ไม่สับสน' },
+  { id: 'u20', level: 'A2', month: 'ต.ค. 2027', title: 'Linking ideas', th: 'and / but / because / so / when', goal: 'ต่อประโยคยาวขึ้นและให้เหตุผลได้' },
+
+  // ───────────────────────────── B1 ─────────────────────────────
+  { id: 'u21', level: 'B1', month: 'พ.ย. 2027', title: 'Small talk at work', th: 'คุยเล่นและแนะนำตัวในที่ทำงาน', goal: 'เปิดบทสนทนา คุยต่อ และปิดบทสนทนาอย่างเป็นธรรมชาติ' },
+  { id: 'u22', level: 'B1', month: 'พ.ย. 2027', title: 'Travel English', th: 'สนามบิน โรงแรม ร้านอาหาร ถามทาง', goal: 'เอาตัวรอดได้ทุกสถานการณ์ตอนเดินทางต่างประเทศ' },
+  { id: 'u23', level: 'B1', month: 'ธ.ค. 2027', title: 'Meetings & opinions', th: 'ประชุม แสดงความเห็น เห็นด้วย/ไม่เห็นด้วย', goal: 'แสดงความเห็นในที่ประชุมได้อย่างสุภาพ: I think... / Could you...?' },
+  { id: 'u24', level: 'B1', month: 'ธ.ค. 2027', title: 'Telling stories', th: 'เล่าเรื่องและประสบการณ์', goal: 'เล่าเรื่องยาว 1-2 นาทีได้ — เป้าหมาย "พูดได้" ของเรา' },
+];
+
+export const LESSONS = UNITS.flatMap((u) => (u.lessons || []).map((l) => ({ ...l, unit: u })));

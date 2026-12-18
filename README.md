@@ -1,2 +1,43 @@
-# Daily-English
-EN: Daily English helps you build real-world English skills in just a few minutes a day. Short lessons on vocabulary, listening and speaking keep you learning consistently. TH: Daily English ช่วยฝึกภาษาอังกฤษที่ใช้ได้จริงในชีวิตประจำวัน แค่วันละไม่กี่นาที ด้วยบทเรียนสั้น ๆ ทั้งคำศัพท์ การฟัง และการพูด ช่วยให้เรียนได้ต่อเนื่องทุกวัน
+# Daily English
+
+**A little English, every day · ภาษาอังกฤษวันละนิด ทุกวัน**
+
+EN: Daily English helps you build real-world English skills in just a few minutes a day. Short lessons on vocabulary, listening and speaking keep you learning consistently.
+TH: Daily English ช่วยฝึกภาษาอังกฤษที่ใช้ได้จริงในชีวิตประจำวัน แค่วันละไม่กี่นาที ด้วยบทเรียนสั้น ๆ ทั้งคำศัพท์ การฟัง และการพูด ช่วยให้เรียนได้ต่อเนื่องทุกวัน
+
+![screens](docs/screenshots/overview.png)
+
+## Run
+
+```bash
+npm start        # http://localhost:5173
+npm test         # logic + content checks (Node 20+)
+```
+
+No build step and no dependencies. Plain HTML/CSS/JS modules, served by any static server (`npm start` uses `python3 -m http.server`).
+
+## What's inside
+
+- **Daily goal + streak.** Pick 10/20/30/50 XP a day. The streak counts days you hit the goal.
+- **Short lessons.** A teacher's note in Thai, then exercises: multiple choice, build the sentence, listen and pick, speak. Wrong answers come back at the end of the lesson.
+- **Spaced repetition review.** Words and sentences from finished lessons go into a review deck (Leitner boxes: 1 → 2 → 4 → 7 → 14 → 30 → 60 → 120 days).
+- **Speaking & listening.** Browser-native only: `speechSynthesis` reads the English aloud, `SpeechRecognition` checks your speaking (Chrome / Safari). No paid services.
+- **12-month path (A0 → B1, Jan–Dec 2027).** 24 units, 2 a month. Units 1–3 are written (12 lessons). The rest are on the map.
+- **Local only.** Progress lives in `localStorage` on this device. Use *ฉัน → ส่งออกไฟล์* to back up.
+- **PWA.** Installable, works offline after the first visit.
+
+## Use it on your phone
+
+Microphone checks and "Add to Home Screen" need **HTTPS** (or `localhost`). Host the folder on any static HTTPS host (e.g. GitHub Pages: Settings → Pages → deploy from `main`, root), then open it on the phone and choose *Add to Home Screen*.
+
+## Add lessons
+
+All content is in [`js/course.js`](js/course.js). Give a unit a `lessons` array, using the step types listed at the top of the file. `npm test` checks the shape.
+
+```
+index.html, css/app.css      UI shell + styles
+js/app.js                    screens, lesson/review runner, speech
+js/core.js                   pure logic: streak, XP, spaced repetition, answer matching
+js/course.js                 curriculum + lesson content
+sw.js, manifest.webmanifest  PWA
+```
