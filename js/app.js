@@ -3,6 +3,7 @@ import {
   dayKey, addDays, daysBetween, streak, bestStreak, addXp,
   grade, newCard, dueKeys, sameSentence, speechScore, shuffle,
 } from './core.js';
+import { PIC, strip } from './pics.js';
 
 // ── State (localStorage, single user) ─────────────────────────────
 const KEY = 'daily-english:v1';
@@ -98,16 +99,24 @@ const prep = (s) => ({
   tokens: s.t === 'build' ? shuffle([...s.en.split(' '), ...s.extra]) : null,
 });
 const step = () => run.queue[run.pos];
+const INFO = new Set(['teach', 'cards']); // steps that teach, not test
 const resetStep = () => Object.assign(run, { chosen: null, pick: [], typed: '', peek: false, fb: null, heard: null, listening: false, spoken: false });
 
+// Every [en, th] word in the course, used for wrong options.
+const POOL = [...new Map(LESSONS.flatMap((l) => l.words)).entries()];
+const picWhy = (en, th) => `${PIC[en] || ''} ${en} = ${th}`.trim();
+// other pictured words for wrong options, this lesson's words first
+const near = (en, n, first = []) => [...new Set([...shuffle(first), ...shuffle(POOL)].map((w) => w[0]))].filter((e) => e !== en && PIC[e]).slice(0, n);
+const tapPic = ([en, th], first, key) => ({ t: 'choice', q: 'แตะภาพที่ตรงกับคำนี้', word: en, opts: [PIC[en], ...near(en, 3, first).map((e) => PIC[e])], say: en, sayFirst: true, why: picWhy(en, th), key });
+const nameIt = ([en, th], first, key) => ({ t: 'choice', q: 'ภาพนี้คือคำว่าอะไร?', pic: PIC[en], opts: [en, ...near(en, 2, first)], say: en, why: picWhy(en, th), key });
+
 function startLesson(l) {
-  run = { kind: 'lesson', id: l.id, lesson: l, queue: l.steps.map(prep), pos: 0, total: l.steps.length,
-    q: l.steps.filter((s) => s.t !== 'teach').length, good: 0, miss: 0, firstOk: 0, graded: new Set() };
+  const [a, b] = shuffle(l.words.filter(([en]) => PIC[en]));
+  const queue = [{ t: 'cards', words: l.words }, ...(b ? [tapPic(a, l.words), nameIt(b, l.words)] : []), ...l.steps].map(prep);
+  run = { kind: 'lesson', id: l.id, lesson: l, queue, pos: 0, total: queue.length,
+    q: queue.filter((s) => !INFO.has(s.t)).length, good: 0, miss: 0, firstOk: 0, graded: new Set() };
   resetStep();
 }
-
-// Every [en, th] word in the course, used for wrong options in review.
-const POOL = [...new Map(LESSONS.flatMap((l) => l.words)).entries()];
 
 function reviewStep(k) {
   const c = S.srs[k];
@@ -118,8 +127,10 @@ function reviewStep(k) {
     return prep({ t: 'build', th: c.th, en: c.en, extra, key: k });
   }
   const others = shuffle(POOL.filter((p) => p[0] !== c.en && p[1] !== c.th)).slice(0, 2);
-  const why = `${c.en} = ${c.th}`;
-  switch (Math.floor(Math.random() * 3)) {
+  const why = picWhy(c.en, c.th);
+  switch (Math.floor(Math.random() * (PIC[c.en] ? 5 : 3))) {
+    case 3: return prep(tapPic([c.en, c.th], [], k));
+    case 4: return prep(nameIt([c.en, c.th], [], k));
     case 0: return prep({ t: 'choice', q: `"${c.en}" แปลว่าอะไร?`, opts: [c.th, ...others.map((p) => p[1])], key: k, why, say: c.en, sayFirst: true });
     case 1: return prep({ t: 'choice', q: `"${c.th}" ภาษาอังกฤษคือ?`, opts: [c.en, ...others.map((p) => p[0])], key: k, why, say: c.en });
     default: return prep({ t: 'listen', en: c.en, opts: [c.en, ...others.map((p) => p[0])], key: k, why });
@@ -191,7 +202,7 @@ function mic() {
 }
 
 function next() {
-  if (step().t === 'teach') run.good++;
+  if (INFO.has(step().t)) run.good++;
   run.pos++;
   resetStep();
   if (run.pos >= run.queue.length) finish();
@@ -318,7 +329,7 @@ function reviewPage() {
   </div>
   ${list.length ? `<h2 class="sec">คลังของฉัน</h2><ul class="deck">${list.map((k) => {
     const c = S.srs[k], lv = Math.min(4, Math.ceil(c.box / 2));
-    return `<li><button class="sp sm" data-act="say" data-v="${esc(c.en)}" aria-label="ฟัง">${I.speaker}</button><div><b>${esc(c.en)}</b><small>${esc(c.th)}</small></div>
+    return `<li><button class="sp sm" data-act="say" data-v="${esc(c.en)}" aria-label="ฟัง">${I.speaker}</button><span class="emo-sm">${c.kind === 'w' ? PIC[c.en] || '' : ''}</span><div><b>${esc(c.en)}</b><small>${esc(c.th)}</small></div>
       <span class="str" title="ความแม่น">${[1, 2, 3, 4].map((i) => `<i class="${i <= lv ? 'on' : ''}"></i>`).join('')}</span></li>`;
   }).join('')}</ul>` : ''}`;
 }
@@ -359,25 +370,41 @@ const opt = (s, o, i) => {
   return `<button class="opt ${cls}" data-act="opt" data-v="${i}" ${f ? 'disabled' : ''}><kbd>${i + 1}</kbd><span>${esc(o)}</span></button>`;
 };
 const spk = (en, cls = 'sp') => `<button class="${cls}" data-act="say" data-v="${esc(en)}" aria-label="ฟัง">${I.speaker}</button>`;
+// Sentence-part colors, shared by the formula blocks and the colored examples.
+const ROLE = { S: 'ประธาน', V: 'กริยา', O: 'กรรม', A: 'คุณศัพท์', N: 'คำนาม', P: 'สถานที่', T: 'เวลา', B: 'be', M: 'ของใคร', X: 'ไม่', Q: 'คำถาม' };
+const TOK = { S: 'S', he: 'S', V: 'V', V1: 'V', 'V-s': 'V', O: 'O', Adjective: 'A', Adj: 'A', Noun: 'N', N: 'N', Place: 'P', Time: 'T', time: 'T', be: 'B', Be: 'B', am: 'B', my: 'M', not: 'X', 'Wh-': 'Q' };
+const formula = (f) => !f.includes('+') ? `<div class="formula">${esc(f)}</div>`
+  : `<div class="blocks">${f.split('+').map((p) => p.trim().replace(/^\(|\)$/g, '')).map((p) => {
+    const r = TOK[p.split(' ')[0]];
+    return `<span class="blk r-${r || '-'}"><b>${esc(p)}</b>${r ? `<small>${ROLE[r]}</small>` : ''}</span>`;
+  }).join('<i>+</i>')}</div>`;
+const colorEn = (en, roles) => en.split(' ').map((w, i) => `<span class="r-${roles.split(' ')[i]}">${esc(w)}</span>`).join(' ');
+const colorTh = (chunks) => chunks.split('|').map((c) => { const i = c.lastIndexOf(':'); return `<span class="r-${c.slice(i + 1)}">${esc(c.slice(0, i))}</span>`; }).join('');
+const picRow = (en) => { const p = strip(en); return p ? `<div class="strip" aria-hidden="true">${p}</div>` : ''; };
 const VIEW = {
+  cards: (s) => `<div class="tag teacher">คำศัพท์ใหม่</div><h2>${s.words.length} คำใหม่ในบทนี้</h2>
+    <p class="hint left">ดูภาพ แตะการ์ดเพื่อฟังเสียง แล้วพูดตามออกเสียง</p>
+    <div class="wcards">${s.words.map(([en, th]) => `<button class="wcard" data-act="say" data-v="${esc(en)}"><span class="emo">${PIC[en] || '💬'}</span><b>${esc(en)}</b><small>${esc(th)}</small></button>`).join('')}</div>`,
   teach: (s) => `<div class="tag teacher">โน้ตจากครู</div><h2>${esc(s.title)}</h2>
-    ${s.formula ? `<div class="formula">${esc(s.formula)}</div>` : ''}
+    ${s.formula ? formula(s.formula) : ''}
     <p class="th">${nl(s.th)}</p>
-    <ul class="ex">${s.ex.map(([en, th]) => `<li>${spk(en)}<div><b class="en">${esc(en)}</b><span>${esc(th)}</span></div></li>`).join('')}</ul>`,
-  choice: (s) => `<div class="tag">เลือกคำตอบ</div><h2 class="q">${esc(s.q)}</h2>
-    ${s.sayFirst ? `<div class="play sm">${spk(s.say)}</div>` : ''}
-    <div class="opts">${s.o.map((o, i) => opt(s, o, i)).join('')}</div>`,
+    ${s.ex.some((x) => x[3]) ? '<p class="hint left">สีเดียวกัน = ส่วนเดียวกันของประโยค ดูว่าภาษาไทยกับอังกฤษเรียงต่างกันตรงไหน</p>' : ''}
+    <ul class="ex">${s.ex.map(([en, th, er, tr]) => `<li>${spk(en)}<div><b class="en">${er ? colorEn(en, er) : esc(en)}</b><span>${tr ? colorTh(tr) : esc(th)}</span></div></li>`).join('')}</ul>`,
+  choice: (s) => `<div class="tag">${s.word || s.pic ? 'จับคู่ภาพ' : 'เลือกคำตอบ'}</div><h2 class="q">${esc(s.q)}</h2>
+    ${s.word ? `<div class="word-big">${spk(s.word)}<b>${esc(s.word)}</b></div>` : s.sayFirst ? `<div class="play sm">${spk(s.say)}</div>` : ''}
+    ${s.pic ? `<div class="pic-big">${s.pic}</div>` : ''}
+    <div class="opts ${s.word ? 'grid' : ''}">${s.o.map((o, i) => opt(s, o, i)).join('')}</div>`,
   listen: (s) => `<div class="tag">ฟังแล้วเลือก</div><h2>คุณได้ยินประโยคไหน?</h2>
     <div class="play">${spk(s.en, 'big-sp')}<button class="slow" data-act="slow" data-v="${esc(s.en)}">ฟังช้า ๆ</button></div>
     <div class="opts">${s.o.map((o, i) => opt(s, o, i)).join('')}</div>`,
   build: (s) => `<div class="tag">เรียงประโยค</div><h2>แปลเป็นภาษาอังกฤษ</h2>
-    <div class="th-prompt">${esc(s.th)}</div>
+    ${picRow(s.en)}<div class="th-prompt">${esc(s.th)}</div>
     <div class="answer">${run.pick.map((ti, i) => `<button class="chip" data-act="untok" data-v="${i}" ${run.fb ? 'disabled' : ''}>${esc(s.tokens[ti])}</button>`).join('') || '<span class="ph">แตะคำด้านล่างเพื่อเรียงประโยค</span>'}</div>
     <div class="bank">${s.tokens.map((w, i) => `<button class="chip ${run.pick.includes(i) ? 'used' : ''}" data-act="tok" data-v="${i}" ${run.pick.includes(i) || run.fb ? 'disabled' : ''}>${esc(w)}</button>`).join('')}</div>`,
   type: (s) => {
     const f = run.fb, h = f && !f.ok && run.typed.trim() && speechScore(s.en, run.typed);
     return `<div class="tag">${I.pen} พิมพ์เอง</div><h2>แปลเป็นภาษาอังกฤษ</h2>
-    <div class="th-prompt">${esc(s.th)}</div>
+    ${picRow(s.en)}<div class="th-prompt">${esc(s.th)}</div>
     <input id="typed" class="type-in" type="text" lang="en" autocomplete="off" autocorrect="off" autocapitalize="sentences" spellcheck="false"
       placeholder="พิมพ์ประโยคภาษาอังกฤษ..." value="${esc(run.typed)}" ${f ? 'disabled' : ''}>
     ${h ? `<p class="hint">คำที่ขาดหรือผิดในประโยคที่ถูก:</p><p class="heard">${h.words.map((w, i) => `<span class="${h.hits[i] ? 'hit' : 'miss'}">${esc(w)}</span>`).join(' ')}</p>` : ''}
@@ -387,7 +414,7 @@ const VIEW = {
     const h = run.heard, canMic = SR && !run.micError, showEn = !s.hide || run.peek || h || run.fb;
     return `<div class="tag">${I.mic} ${s.hide ? 'พูดเอง' : 'ฝึกพูด'}</div><h2>${s.hide ? 'พูดประโยคนี้เป็นภาษาอังกฤษ' : 'พูดประโยคนี้ออกเสียง'}</h2>
     ${showEn ? `<div class="say-card">${spk(s.en)}<div><b class="en">${esc(s.en)}</b><span>${esc(s.th)}</span></div></div>`
-      : `<div class="th-prompt">${esc(s.th)}</div><button class="link-btn" data-act="peek">นึกไม่ออก? ดูเฉลย</button>`}
+      : `${picRow(s.en)}<div class="th-prompt">${esc(s.th)}</div><button class="link-btn" data-act="peek">นึกไม่ออก? ดูเฉลย</button>`}
     ${h ? `<p class="heard">${h.words.map((w, i) => `<span class="${h.hits[i] ? 'hit' : 'miss'}">${esc(w)}</span>`).join(' ')}</p>
       <p class="hint">ได้ยินว่า "${esc(h.a)}" · ตรง ${Math.round(h.score * 100)}%</p>` : ''}
     ${canMic
@@ -403,7 +430,7 @@ function footer(s) {
   if (f) return `<div class="fb"><b>${f.ok ? I.check : I.x} ${esc(f.title)}</b>
     ${!f.ok && f.answer ? `<p>คำตอบที่ถูก: <b>${esc(f.answer)}</b></p>` : ''}${f.why ? `<p class="why">${nl(f.why)}</p>` : ''}</div>
     <button class="btn" data-act="next">ต่อไป</button>`;
-  if (s.t === 'teach') return '<button class="btn" data-act="next">เข้าใจแล้ว</button>';
+  if (INFO.has(s.t)) return `<button class="btn" data-act="next">${s.t === 'cards' ? 'จำแล้ว ไปต่อ' : 'เข้าใจแล้ว'}</button>`;
   if (s.t === 'speak') return '<button class="btn ghost" data-act="skip">ตอนนี้พูดไม่สะดวก ข้ามไปก่อน</button>';
   const ready = s.t === 'build' ? run.pick.length : s.t === 'type' ? run.typed.trim() : run.chosen != null;
   return `<button class="btn" data-act="check" ${ready ? '' : 'disabled'}>ตรวจคำตอบ</button>`;

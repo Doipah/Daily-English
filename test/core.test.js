@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { addDays, streak, bestStreak, addXp, grade, newCard, dueKeys, sameSentence, speechScore } from '../js/core.js';
 import { UNITS, LESSONS } from '../js/course.js';
+import { PIC, strip } from '../js/pics.js';
 
 test('streak counts goal-met days; an unfinished today keeps yesterday alive', () => {
   const days = { '2027-01-01': { xp: 20, met: true }, '2027-01-02': { xp: 25, met: true }, '2027-01-03': { xp: 5, met: false } };
@@ -52,5 +53,25 @@ test('course content is well-formed', () => {
       if (s.t === 'build') assert.ok(s.th && !/[.?!]$/.test(s.en), `${l.id}: build "${s.en}"`);
       if (s.t === 'type' || s.t === 'speak') assert.ok(s.th && s.en, `${l.id}: ${s.t} needs th + en`);
     }
+  }
+});
+
+test('every word has its own picture; sentences become picture rows', () => {
+  const ws = [...new Set(LESSONS.flatMap((l) => l.words.map((w) => w[0])))];
+  for (const w of ws) assert.ok(PIC[w], `no picture for "${w}"`);
+  assert.equal(new Set(ws.map((w) => PIC[w])).size, ws.length, 'two words share a picture');
+  assert.equal(strip('She drinks tea.'), '👩 🥤 🍵');
+  assert.equal(strip('I go home at six.'), '🙋 🚶🏠');
+  assert.equal(strip('is this'), ''); // "is" must not turn into "I"
+});
+
+test('colored examples line up with their sentences', () => {
+  for (const l of LESSONS) for (const s of l.steps) if (s.t === 'teach') for (const [en, th, er, tr] of s.ex) {
+    if (er) {
+      const r = er.split(' ');
+      assert.equal(r.length, en.split(' ').length, `${l.id} "${en}": one role per word`);
+      assert.ok(r.every((x) => /^[SVOANPTBMXQ-]$/.test(x)), `${l.id} "${en}": bad role`);
+    }
+    if (tr) assert.equal(tr.split('|').map((c) => c.slice(0, c.lastIndexOf(':'))).join(''), th, `${l.id} "${th}": chunks must spell the Thai`);
   }
 });

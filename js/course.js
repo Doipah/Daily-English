@@ -2,7 +2,8 @@
 // Units without `lessons` are on the roadmap but not written yet.
 //
 // Step types:
-//   teach  { title, formula?, th, ex: [[en, th]] }        teacher's explanation card
+//   teach  { title, formula?, th, ex: [[en, th, roles?, thChunks?]] }  teacher's explanation card
+//          roles: a letter per English word; thChunks: 'ฉัน:S|ดื่ม:V|กาแฟ:O' (colors, see ROLE in app.js)
 //   choice { q, opts: [correct, ...wrong], why, say? }    multiple choice (opts shuffled at runtime)
 //   build  { th, en, extra: [...], why? }                 tap words to build the English sentence
 //   listen { en, opts: [correct, ...wrong], why? }        hear it, pick what you heard
@@ -32,7 +33,7 @@ export const UNITS = [
           {
             t: 'teach', title: 'ทุกประโยคต้องมี 2 ส่วน', formula: 'S + V',
             th: 'ประโยคภาษาอังกฤษทุกประโยคต้องมีอย่างน้อย 2 ส่วน คือ ประธาน (Subject = ใครหรืออะไร) และ กริยา (Verb = ทำอะไร)\n\nข่าวดีคือ ภาษาไทยก็เรียงแบบเดียวกัน "ฉัน + วิ่ง" ก็คือ "I + run" ประธานมาก่อน กริยาตามหลังเสมอ',
-            ex: [['I run.', 'ฉันวิ่ง'], ['You sleep.', 'คุณนอน'], ['We eat.', 'พวกเรากิน'], ['They work.', 'พวกเขาทำงาน']],
+            ex: [['I run.', 'ฉันวิ่ง', 'S V', 'ฉัน:S|วิ่ง:V'], ['You sleep.', 'คุณนอน', 'S V', 'คุณ:S|นอน:V'], ['We eat.', 'พวกเรากิน', 'S V', 'พวกเรา:S|กิน:V'], ['They work.', 'พวกเขาทำงาน', 'S V', 'พวกเขา:S|ทำงาน:V']],
           },
           {
             t: 'teach', title: 'ประธาน 4 ตัวแรกของเรา',
@@ -56,7 +57,7 @@ export const UNITS = [
           {
             t: 'teach', title: 'เพิ่ม "กรรม" ไว้หลังกริยา', formula: 'S + V + O',
             th: 'กริยาหลายตัวต้องมี "สิ่งที่ถูกกระทำ" เราเรียกว่า กรรม (Object) และวางไว้หลังกริยาทันที\n\nเรียงเหมือนภาษาไทยเป๊ะ: ฉัน (S) + กิน (V) + ข้าว (O) = I + eat + rice',
-            ex: [['I drink coffee.', 'ฉันดื่มกาแฟ'], ['You read books.', 'คุณอ่านหนังสือ'], ['We speak English.', 'พวกเราพูดภาษาอังกฤษ'], ['They watch movies.', 'พวกเขาดูหนัง']],
+            ex: [['I drink coffee.', 'ฉันดื่มกาแฟ', 'S V O', 'ฉัน:S|ดื่ม:V|กาแฟ:O'], ['You read books.', 'คุณอ่านหนังสือ', 'S V O', 'คุณ:S|อ่าน:V|หนังสือ:O'], ['We speak English.', 'พวกเราพูดภาษาอังกฤษ', 'S V O', 'พวกเรา:S|พูด:V|ภาษาอังกฤษ:O'], ['They watch movies.', 'พวกเขาดูหนัง', 'S V O', 'พวกเขา:S|ดู:V|หนัง:O']],
           },
           {
             t: 'teach', title: 'สองเรื่องเล็ก ๆ ที่ต่างจากไทย',
@@ -80,12 +81,12 @@ export const UNITS = [
           {
             t: 'teach', title: 'จุดที่อังกฤษ "กลับด้าน" กับไทย', formula: 'Adjective + Noun',
             th: 'คำคุณศัพท์ (Adjective) คือคำที่บอกลักษณะ เช่น ร้อน ใหญ่ ใหม่\n\nภาษาไทยวางไว้หลังคำนาม: บ้าน + ใหญ่\nภาษาอังกฤษวางไว้หน้าคำนาม: big + house\n\nนี่คือจุดที่คนไทยพลาดบ่อยมาก ให้นึกถึงคำว่า "hot coffee" ไว้เป็นตัวอย่างประจำใจ',
-            ex: [['hot coffee', 'กาแฟร้อน'], ['a big house', 'บ้านหลังใหญ่'], ['good food', 'อาหารดี ๆ'], ['new friends', 'เพื่อนใหม่']],
+            ex: [['hot coffee', 'กาแฟร้อน', 'A N', 'กาแฟ:N|ร้อน:A'], ['a big house', 'บ้านหลังใหญ่', '- A N', 'บ้าน:N|หลัง:-|ใหญ่:A'], ['good food', 'อาหารดี ๆ', 'A N', 'อาหาร:N|ดี ๆ:A'], ['new friends', 'เพื่อนใหม่', 'A N', 'เพื่อน:N|ใหม่:A']],
           },
           {
             t: 'teach', title: 'ใส่ลงในประโยคได้ทั้งก้อน', formula: 'S + V + (Adj + N)',
             th: 'คำคุณศัพท์กับคำนามรวมกันเป็น "ก้อนกรรม" ก้อนเดียว แล้ววางหลังกริยาตามสูตรเดิม\n\nI drink + hot coffee = ฉันดื่มกาแฟร้อน\nhave = มี เป็นกริยาที่ใช้บ่อยมาก',
-            ex: [['I drink hot coffee.', 'ฉันดื่มกาแฟร้อน'], ['They have a big house.', 'พวกเขามีบ้านหลังใหญ่'], ['We eat good food.', 'พวกเรากินอาหารดี ๆ']],
+            ex: [['I drink hot coffee.', 'ฉันดื่มกาแฟร้อน', 'S V A N', 'ฉัน:S|ดื่ม:V|กาแฟ:N|ร้อน:A'], ['They have a big house.', 'พวกเขามีบ้านหลังใหญ่', 'S V - A N', 'พวกเขา:S|มี:V|บ้าน:N|หลัง:-|ใหญ่:A'], ['We eat good food.', 'พวกเรากินอาหารดี ๆ', 'S V A N', 'พวกเรา:S|กิน:V|อาหาร:N|ดี ๆ:A']],
           },
           { t: 'choice', q: '"กาแฟเย็น" ภาษาอังกฤษคือ?', opts: ['cold coffee', 'coffee cold', 'cold the coffee'], why: 'คุณศัพท์ (cold) มาก่อนคำนาม (coffee) เสมอ', say: 'cold coffee' },
           { t: 'build', th: 'ฉันมีเพื่อนใหม่', en: 'I have new friends', extra: ['old', 'drink'] },
@@ -104,7 +105,7 @@ export const UNITS = [
           {
             t: 'teach', title: '"ที่ไหน" แล้วค่อย "เมื่อไร"', formula: 'S + V + O + Place + Time',
             th: 'ภาษาอังกฤษชอบวางข้อมูลเสริมไว้ท้ายประโยค และมีลำดับที่คนเจ้าของภาษาใช้กันคือ สถานที่ ก่อน เวลา\n\nI study English (S+V+O) + at home (ที่ไหน) + every day (เมื่อไร)',
-            ex: [['I work at home.', 'ฉันทำงานที่บ้าน'], ['We eat rice every day.', 'พวกเรากินข้าวทุกวัน'], ['They read books at night.', 'พวกเขาอ่านหนังสือตอนกลางคืน'], ['I study English at home every day.', 'ฉันเรียนภาษาอังกฤษที่บ้านทุกวัน']],
+            ex: [['I work at home.', 'ฉันทำงานที่บ้าน', 'S V P P', 'ฉัน:S|ทำงาน:V|ที่บ้าน:P'], ['We eat rice every day.', 'พวกเรากินข้าวทุกวัน', 'S V O T T', 'พวกเรา:S|กิน:V|ข้าว:O|ทุกวัน:T'], ['They read books at night.', 'พวกเขาอ่านหนังสือตอนกลางคืน', 'S V O T T', 'พวกเขา:S|อ่าน:V|หนังสือ:O|ตอนกลางคืน:T'], ['I study English at home every day.', 'ฉันเรียนภาษาอังกฤษที่บ้านทุกวัน', 'S V O P P T T', 'ฉัน:S|เรียน:V|ภาษาอังกฤษ:O|ที่บ้าน:P|ทุกวัน:T']],
           },
           {
             t: 'teach', title: 'วลีบอกที่และเวลาที่ใช้บ่อย',
@@ -135,7 +136,7 @@ export const UNITS = [
           {
             t: 'teach', title: 'be = เป็น / อยู่ / คือ', formula: 'S + am / is / are',
             th: 'be เป็นกริยาที่สำคัญที่สุดในภาษาอังกฤษ แปลได้ว่า เป็น / อยู่ / คือ\n\nแต่ be เปลี่ยนรูปตามประธาน:\nI → am\nyou / we / they → are\nhe / she / it → is',
-            ex: [['I am a teacher.', 'ฉันเป็นครู'], ['You are my friend.', 'คุณเป็นเพื่อนของฉัน'], ['We are Thai.', 'พวกเราเป็นคนไทย'], ['They are students.', 'พวกเขาเป็นนักเรียน']],
+            ex: [['I am a teacher.', 'ฉันเป็นครู', 'S B - N', 'ฉัน:S|เป็น:B|ครู:N'], ['You are my friend.', 'คุณเป็นเพื่อนของฉัน', 'S B M N', 'คุณ:S|เป็น:B|เพื่อน:N|ของฉัน:M'], ['We are Thai.', 'พวกเราเป็นคนไทย', 'S B A', 'พวกเรา:S|เป็น:B|คนไทย:A'], ['They are students.', 'พวกเขาเป็นนักเรียน', 'S B N', 'พวกเขา:S|เป็น:B|นักเรียน:N']],
           },
           {
             t: 'teach', title: 'he / she / it ใช้ is',
@@ -160,7 +161,7 @@ export const UNITS = [
           {
             t: 'teach', title: 'ห้ามลืม be หน้าคำคุณศัพท์', formula: 'S + be + Adjective',
             th: 'ภาษาไทยพูดว่า "ฉันหิว" ได้เลย แต่ภาษาอังกฤษต้องมี be คั่นทุกครั้ง\n\n✗ I hungry.\n✓ I am hungry.\n\nนี่คือข้อผิดพลาดอันดับหนึ่งของคนไทย ครูอยากให้ท่องไว้: "ความรู้สึกและลักษณะ ต้องมี be"',
-            ex: [['I am hungry.', 'ฉันหิว'], ['You are right.', 'คุณพูดถูก'], ['We are busy.', 'พวกเรายุ่ง'], ['It is hot today.', 'วันนี้อากาศร้อน']],
+            ex: [['I am hungry.', 'ฉันหิว', 'S B A', 'ฉัน:S|หิว:A'], ['You are right.', 'คุณพูดถูก', 'S B A', 'คุณ:S|พูดถูก:A'], ['We are busy.', 'พวกเรายุ่ง', 'S B A', 'พวกเรา:S|ยุ่ง:A'], ['It is hot today.', 'วันนี้อากาศร้อน', 'S B A T', 'วันนี้:T|อากาศ:S|ร้อน:A']],
           },
           {
             t: 'teach', title: 'เวลาพูดจริง คนมักย่อ',
@@ -184,7 +185,7 @@ export const UNITS = [
           {
             t: 'teach', title: 'บอกว่าอยู่ที่ไหน', formula: 'S + be + Place',
             th: 'be ยังแปลว่า "อยู่" ได้ด้วย ใช้บอกตำแหน่ง\n\nฉัน + อยู่ + ที่บ้าน = I + am + at home\n\nสังเกตว่าภาษาอังกฤษไม่มีคำว่า "อยู่" แยกออกมา be ทำหน้าที่นั้นแทน',
-            ex: [['I am at work.', 'ฉันอยู่ที่ทำงาน'], ['She is in Bangkok.', 'เธออยู่ที่กรุงเทพฯ'], ['They are in the office.', 'พวกเขาอยู่ในออฟฟิศ'], ['The book is on the table.', 'หนังสืออยู่บนโต๊ะ']],
+            ex: [['I am at work.', 'ฉันอยู่ที่ทำงาน', 'S B P P', 'ฉัน:S|อยู่:B|ที่ทำงาน:P'], ['She is in Bangkok.', 'เธออยู่ที่กรุงเทพฯ', 'S B P P', 'เธอ:S|อยู่:B|ที่กรุงเทพฯ:P'], ['They are in the office.', 'พวกเขาอยู่ในออฟฟิศ', 'S B P P P', 'พวกเขา:S|อยู่:B|ในออฟฟิศ:P'], ['The book is on the table.', 'หนังสืออยู่บนโต๊ะ', 'S S B P P P', 'หนังสือ:S|อยู่:B|บนโต๊ะ:P']],
           },
           {
             t: 'teach', title: 'in / on / at แบบเข้าใจง่าย',
@@ -208,7 +209,7 @@ export const UNITS = [
           {
             t: 'teach', title: 'คำบอกความเป็นเจ้าของ', formula: 'my / your / his / her / our / their + Noun',
             th: 'ภาษาไทยพูดว่า "ชื่อ + ของฉัน" แต่ภาษาอังกฤษกลับด้าน วางเจ้าของไว้หน้า: my + name\n\nmy = ของฉัน, your = ของคุณ, his = ของเขา (ชาย), her = ของเธอ, our = ของพวกเรา, their = ของพวกเขา',
-            ex: [['My name is Nok.', 'ฉันชื่อนก'], ['Your English is good.', 'ภาษาอังกฤษของคุณดี'], ['His car is new.', 'รถของเขาใหม่'], ['Our team is great.', 'ทีมของเราเยี่ยมมาก']],
+            ex: [['My name is Nok.', 'ฉันชื่อนก', 'M N B -', 'ฉัน:M|ชื่อ:N|นก:-'], ['Your English is good.', 'ภาษาอังกฤษของคุณดี', 'M N B A', 'ภาษาอังกฤษ:N|ของคุณ:M|ดี:A'], ['His car is new.', 'รถของเขาใหม่', 'M N B A', 'รถ:N|ของเขา:M|ใหม่:A'], ['Our team is great.', 'ทีมของเราเยี่ยมมาก', 'M N B A', 'ทีม:N|ของเรา:M|เยี่ยมมาก:A']],
           },
           {
             t: 'teach', title: 'ชุดแนะนำตัว 4 ประโยค',
@@ -239,7 +240,7 @@ export const UNITS = [
           {
             t: 'teach', title: 'เติม not หลัง be', formula: 'S + be + not',
             th: 'ทำประโยคปฏิเสธกับ be ง่ายมาก แค่เติม not ไว้หลัง am / is / are\n\nI am busy. → I am not busy. (ฉันไม่ยุ่ง)\n\nไม่ต้องเพิ่มคำอื่น ไม่ต้องสลับตำแหน่ง',
-            ex: [['I am not tired.', 'ฉันไม่เหนื่อย'], ['He is not here.', 'เขาไม่อยู่ที่นี่'], ['They are not students.', 'พวกเขาไม่ได้เป็นนักเรียน'], ['It is not expensive.', 'มันไม่แพง']],
+            ex: [['I am not tired.', 'ฉันไม่เหนื่อย', 'S B X A', 'ฉัน:S|ไม่:X|เหนื่อย:A'], ['He is not here.', 'เขาไม่อยู่ที่นี่', 'S B X P', 'เขา:S|ไม่:X|อยู่:B|ที่นี่:P'], ['They are not students.', 'พวกเขาไม่ได้เป็นนักเรียน', 'S B X N', 'พวกเขา:S|ไม่ได้:X|เป็น:B|นักเรียน:N'], ['It is not expensive.', 'มันไม่แพง', 'S B X A', 'มัน:S|ไม่:X|แพง:A']],
           },
           {
             t: 'teach', title: 'รูปย่อที่ได้ยินบ่อย',
@@ -263,7 +264,7 @@ export const UNITS = [
           {
             t: 'teach', title: 'สลับตำแหน่ง แทนการเติม "ไหม"', formula: 'Be + S + ... ?',
             th: 'ภาษาไทยเติม "ไหม" ท้ายประโยค แต่ภาษาอังกฤษ "สลับ" be ขึ้นไปไว้หน้าประธาน\n\nYou are busy. (คุณยุ่ง)\n→ Are you busy? (คุณยุ่งไหม)\n\nเวลาพูด ให้ขึ้นเสียงสูงตอนท้ายคำถาม',
-            ex: [['Are you busy?', 'คุณยุ่งไหม'], ['Is she a doctor?', 'เธอเป็นหมอไหม'], ['Is it expensive?', 'มันแพงไหม'], ['Are they at home?', 'พวกเขาอยู่บ้านไหม']],
+            ex: [['Are you busy?', 'คุณยุ่งไหม', 'B S A', 'คุณ:S|ยุ่ง:A|ไหม:Q'], ['Is she a doctor?', 'เธอเป็นหมอไหม', 'B S - N', 'เธอ:S|เป็น:B|หมอ:N|ไหม:Q'], ['Is it expensive?', 'มันแพงไหม', 'B S A', 'มัน:S|แพง:A|ไหม:Q'], ['Are they at home?', 'พวกเขาอยู่บ้านไหม', 'B S P P', 'พวกเขา:S|อยู่:B|บ้าน:P|ไหม:Q']],
           },
           {
             t: 'teach', title: 'ตอบสั้นด้วย be ตัวเดิม',
@@ -287,7 +288,7 @@ export const UNITS = [
           {
             t: 'teach', title: 'คำถามวางไว้หน้าสุด', formula: 'Wh- + be + S ?',
             th: 'ภาษาไทยวางคำถามไว้ท้าย (คุณชื่ออะไร) แต่ภาษาอังกฤษวางไว้หน้าสุด แล้วตามด้วย be + ประธาน\n\nWhat (อะไร) + is + your name? = คุณชื่ออะไร',
-            ex: [['What is your name?', 'คุณชื่ออะไร'], ['Where are you from?', 'คุณมาจากไหน'], ['Who is he?', 'เขาคือใคร'], ['How are you?', 'คุณสบายดีไหม']],
+            ex: [['What is your name?', 'คุณชื่ออะไร', 'Q B M N', 'คุณ:M|ชื่อ:N|อะไร:Q'], ['Where are you from?', 'คุณมาจากไหน', 'Q B S -', 'คุณ:S|มาจาก:-|ไหน:Q'], ['Who is he?', 'เขาคือใคร', 'Q B S', 'เขา:S|คือ:B|ใคร:Q'], ['How are you?', 'คุณสบายดีไหม', 'Q B S', 'คุณ:S|สบายดีไหม:Q']],
           },
           {
             t: 'teach', title: 'คำถาม 5 คำที่ใช้ทุกวัน',
@@ -337,7 +338,7 @@ export const UNITS = [
           {
             t: 'teach', title: 'เรื่องที่ทำเป็นประจำ ใช้ Present simple', formula: 'S + V1 (กริยารูปปกติ)',
             th: 'Present simple ใช้พูดถึง 2 อย่าง:\n1) สิ่งที่ทำเป็นประจำ (นิสัย กิจวัตร)\n2) ความจริงทั่วไป\n\nกับ I / you / we / they ใช้กริยารูปปกติ ไม่ต้องเปลี่ยนอะไรเลย ซึ่งก็คือสูตรที่เราใช้มาตั้งแต่หน่วยที่ 1\n\nภาษาไทยไม่บอกว่า "ทำประจำ" หรือ "กำลังทำ" ด้วยรูปกริยา แต่ภาษาอังกฤษบอก ถ้าเป็นกิจวัตร ใช้ present simple',
-            ex: [['I work from home.', 'ฉันทำงานจากที่บ้าน'], ['We live in Bangkok.', 'พวกเราอาศัยอยู่ในกรุงเทพฯ'], ['They like coffee.', 'พวกเขาชอบกาแฟ'], ['I get up at six.', 'ฉันตื่นนอนตอนหกโมง']],
+            ex: [['I work from home.', 'ฉันทำงานจากที่บ้าน', 'S V P P', 'ฉัน:S|ทำงาน:V|จากที่บ้าน:P'], ['We live in Bangkok.', 'พวกเราอาศัยอยู่ในกรุงเทพฯ', 'S V P P', 'พวกเรา:S|อาศัยอยู่:V|ในกรุงเทพฯ:P'], ['They like coffee.', 'พวกเขาชอบกาแฟ', 'S V O', 'พวกเขา:S|ชอบ:V|กาแฟ:O'], ['I get up at six.', 'ฉันตื่นนอนตอนหกโมง', 'S V V T T', 'ฉัน:S|ตื่นนอน:V|ตอนหกโมง:T']],
           },
           {
             t: 'teach', title: 'คำบอกเวลาทำให้ชัดว่า "ประจำ"',
@@ -360,7 +361,7 @@ export const UNITS = [
           {
             t: 'teach', title: 'กฎสำคัญที่สุดของ Present simple', formula: 'he / she / it + V-s',
             th: 'เมื่อประธานเป็น he, she, it (คนหรือสิ่งของ 1 อย่าง) ต้องเติม -s ที่กริยา\n\nI work → He works\nThey drink → She drinks\n\nคนไทยลืมเติม -s บ่อยที่สุด เพราะภาษาไทยไม่มีกฎนี้ ครูอยากให้นึกภาพตัว s เกาะติดกับ he / she / it ไว้เสมอ',
-            ex: [['He works in an office.', 'เขาทำงานในออฟฟิศ'], ['She drinks tea.', 'เธอดื่มชา'], ['It opens at nine.', 'มัน (ร้าน) เปิดตอนเก้าโมง'], ['My boss starts work at eight.', 'หัวหน้าของฉันเริ่มงานตอนแปดโมง']],
+            ex: [['He works in an office.', 'เขาทำงานในออฟฟิศ', 'S V P P P', 'เขา:S|ทำงาน:V|ในออฟฟิศ:P'], ['She drinks tea.', 'เธอดื่มชา', 'S V O', 'เธอ:S|ดื่ม:V|ชา:O'], ['It opens at nine.', 'มัน (ร้าน) เปิดตอนเก้าโมง', 'S V T T', 'มัน (ร้าน) :S|เปิด:V|ตอนเก้าโมง:T'], ['My boss starts work at eight.', 'หัวหน้าของฉันเริ่มงานตอนแปดโมง', 'S S V O T T', 'หัวหน้าของฉัน:S|เริ่ม:V|งาน:O|ตอนแปดโมง:T']],
           },
           {
             t: 'teach', title: 'อะไรที่แทนด้วย he / she / it ได้ ก็ต้องเติม -s',
