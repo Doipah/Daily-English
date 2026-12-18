@@ -2,11 +2,12 @@
   "name": "daily-english",
   "version": "0.1.0",
   "private": true,
-  "description": "A little English, every day — personal English-learning web app (PWA)",
+  "description": "A little English, every day \u2014 personal English-learning web app (PWA)",
   "type": "module",
   "scripts": {
     "start": "python3 -m http.server 5173",
     "test": "node --test",
-    "deploy": "firebase deploy --only hosting"
+    "deploy": "firebase deploy --only hosting",
+    "voice": "node scripts/voice.mjs"
   }
 }

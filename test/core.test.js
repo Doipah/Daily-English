@@ -146,3 +146,10 @@ test('answers match with or without the apostrophe; can\'t = cannot, won\'t = wi
   assert.ok(sameSentence('im tired', "I'm tired."));
   assert.ok(!sameSentence('I like it', "I don't like it."));
 });
+
+test('every English text the app speaks has a recorded clip (else: npm run voice)', async () => {
+  const { texts } = await import('../scripts/voice.mjs');
+  const { clip } = await import('../js/audio.js');
+  const missing = [...texts].filter((t) => !existsSync(new URL('../' + clip(t), import.meta.url)));
+  assert.deepEqual(missing.slice(0, 5), [], `${missing.length} texts have no clip`);
+});

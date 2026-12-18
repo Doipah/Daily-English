@@ -2,6 +2,7 @@ import { UNITS, LEVELS, LESSONS, TARGET } from './course.js';
 import { CATS } from './vocab.js';
 import { BANDS, LEVEL_INFO, BEYOND, PASS, place } from './placement.js';
 import { STORIES } from './bible.js';
+import { clip } from './audio.js';
 import {
   dayKey, addDays, daysBetween, streak, bestStreak, addXp,
   grade, newCard, dueKeys, sameSentence, speechScore, shuffle, words,
@@ -69,21 +70,35 @@ function toast(msg) {
   toastT = setTimeout(() => t.classList.remove('show'), 2400);
 }
 
-// ── Sound: TTS, speech recognition, chime (all browser-native) ─────
+// ── Sound: recorded male voice clips, browser TTS as fallback, speech recognition, chime ─────
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 function voice() {
   const en = (window.speechSynthesis?.getVoices() || []).filter((v) => /^en[-_]US/i.test(v.lang));
   return en.find((v) => /Samantha|Google US|Aria|Jenny|Ava|Allison/i.test(v.name)) || en[0];
 }
-function say(text, rate = S.rate) {
-  if (!window.speechSynthesis) return;
-  speechSynthesis.cancel();
+// Browser voice: used when a sentence has no recorded clip (or offline before it was ever played).
+function speak(text, rate, done) {
+  if (!window.speechSynthesis) return done();
   const u = new SpeechSynthesisUtterance(text);
   u.lang = 'en-US';
   u.rate = rate;
   const v = voice();
   if (v) u.voice = v;
+  u.onend = u.onerror = done;
   speechSynthesis.speak(u);
+}
+let player, readId = 0;
+const hush = () => { player?.pause(); window.speechSynthesis?.cancel(); };
+const stopVoice = () => { readId++; hush(); };
+// Clips are recorded at a calm pace (= the "normal" 0.9 setting), so speed maps onto playbackRate.
+function say(text, rate = S.rate) {
+  hush();
+  return new Promise((done) => {
+    const a = (player = new Audio(clip(text)));
+    a.playbackRate = rate / 0.9;
+    a.onended = done;
+    a.play().catch((e) => (e.name === 'AbortError' || player !== a ? done() : speak(text, rate, done)));
+  });
 }
 window.speechSynthesis?.getVoices(); // voices load async; warm the list
 
@@ -266,7 +281,7 @@ function mic() {
   r.interimResults = false;
   run.heard = null;
   run.listening = true;
-  window.speechSynthesis?.cancel();
+  hush();
   render();
   r.onresult = (e) => {
     const alts = [...e.results[0]].map((a) => a.transcript);
@@ -494,17 +509,15 @@ function storyPage(st) {
 }
 
 // Read a list of lines in order, highlighting the one being spoken.
-function readAll(lines) {
-  if (!window.speechSynthesis) return;
-  speechSynthesis.cancel();
-  lines.forEach((text, i) => {
-    const u = new SpeechSynthesisUtterance(text);
-    u.lang = 'en-US'; u.rate = S.rate;
-    const v = voice(); if (v) u.voice = v;
-    u.onstart = () => document.querySelectorAll('.lines li').forEach((li) => li.classList.toggle('now', +li.dataset.i === i));
-    u.onend = () => i === lines.length - 1 && document.querySelector('.lines li.now')?.classList.remove('now');
-    speechSynthesis.speak(u);
-  });
+async function readAll(lines) {
+  stopVoice();
+  const id = readId, mark = (i) => document.querySelectorAll('.lines li').forEach((li) => li.classList.toggle('now', +li.dataset.i === i));
+  for (const [i, text] of lines.entries()) {
+    if (id !== readId) return;
+    mark(i);
+    await say(text);
+  }
+  if (id === readId) mark(-1);
 }
 
 function wordsPage() {
@@ -671,7 +684,6 @@ function render() {
   const cat = page === 'words' && CATS.find((c) => c.id === arg);
   const story = page === 'bible' && STORIES.find((st) => st.id === arg);
   const full = page === 'lesson' || (['review', 'test'].includes(page) && arg === 'go') || ((!!cat || !!story) && sub === 'go');
-  if (page !== 'bible') window.speechSynthesis?.cancel();
   document.body.classList.toggle('full', full);
   if (page === 'lesson') {
     const l = LESSONS.find((x) => x.id === arg);
@@ -704,7 +716,7 @@ function render() {
   if (s?.t === 'type' && !run.fb) document.getElementById('typed')?.focus();
 }
 
-window.addEventListener('hashchange', () => { render(); scrollTo(0, 0); if (location.hash === '#/path') document.querySelector('.stone.current')?.scrollIntoView({ block: 'center' }); });
+window.addEventListener('hashchange', () => { stopVoice(); render(); scrollTo(0, 0); if (location.hash === '#/path') document.querySelector('.stone.current')?.scrollIntoView({ block: 'center' }); });
 
 const ACT = {
   say: (v, el) => say(v, el.dataset.r ? +el.dataset.r : undefined),
@@ -725,7 +737,7 @@ const ACT = {
     run = null; location.hash = back;
   },
   home: () => { const back = { cat: `#/words/${run?.cat?.id}`, test: '#/path', bible: `#/bible/${run?.story?.id}` }[run?.kind] || '#/'; run = null; location.hash = back; },
-  'story-go': (v) => { speechSynthesis?.cancel(); location.hash = `#/bible/${v}/go`; },
+  'story-go': (v) => { stopVoice(); location.hash = `#/bible/${v}/go`; },
   'read-all': () => readAll(STORIES.find((st) => st.id === location.hash.split('/')[2]).lines.map((l) => l[0])),
   'toggle-th': () => { hideTh = !hideTh; document.querySelector('.lines')?.classList.toggle('hide-th', hideTh); document.querySelector('[data-act="toggle-th"]').textContent = hideTh ? 'แสดงคำแปล' : 'ซ่อนคำแปล'; },
   'test-go': () => { run = null; location.hash = '#/test/go'; },
