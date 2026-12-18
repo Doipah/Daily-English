@@ -71,8 +71,10 @@ export function words(s) {
     .replace(/'s\b/g, ' is') // ponytail: treats possessive 's as "is"; fine for our sentences
     .replace(/[^a-z0-9' ]+/g, ' ')
     .split(/\s+/)
-    .filter(Boolean);
+    .filter(Boolean)
+    .map((w) => NUMS[w] || w);
 }
+const NUMS = Object.fromEntries('zero one two three four five six seven eight nine ten eleven twelve'.split(' ').map((w, i) => [String(i), w]));
 
 export const sameSentence = (a, b) => words(a).join(' ') === words(b).join(' ');
 

@@ -38,6 +38,7 @@ const I = {
   check: ic('<path d="M5 12.5l4.5 4.5L19 7"/>'),
   lock: ic('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>'),
   play: ic('<path d="M8 5l11 7-11 7z" fill="currentColor"/>'),
+  pen: ic('<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>'),
 };
 const LOGO = `<svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FF9A3D"/><stop offset="1" stop-color="#E2456B"/></linearGradient></defs><rect width="64" height="64" rx="18" fill="url(#lg)"/><path d="M15 43a17 17 0 0 1 34 0z" fill="#fff"/><path d="M11 48h42" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M32 11v6M17 18l4 4M47 18l-4 4" stroke="#FFE3A3" stroke-width="4" stroke-linecap="round"/></svg>`;
 const BIG_SUN = `<svg viewBox="0 0 200 200" aria-hidden="true"><g class="rays" stroke="#FFB627" stroke-width="10" stroke-linecap="round">${[...Array(12)].map((_, i) => `<path d="M100 14v22" transform="rotate(${i * 30} 100 100)"/>`).join('')}</g><circle cx="100" cy="100" r="48" fill="url(#sg)"/><defs><radialGradient id="sg"><stop offset="0" stop-color="#FFD36B"/><stop offset="1" stop-color="#FF7A3D"/></radialGradient></defs><path d="M80 104q20 22 40 0" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round"/><circle cx="84" cy="90" r="6" fill="#fff"/><circle cx="116" cy="90" r="6" fill="#fff"/></svg>`;
@@ -97,7 +98,7 @@ const prep = (s) => ({
   tokens: s.t === 'build' ? shuffle([...s.en.split(' '), ...s.extra]) : null,
 });
 const step = () => run.queue[run.pos];
-const resetStep = () => Object.assign(run, { chosen: null, pick: [], fb: null, heard: null, listening: false, spoken: false });
+const resetStep = () => Object.assign(run, { chosen: null, pick: [], typed: '', peek: false, fb: null, heard: null, listening: false, spoken: false });
 
 function startLesson(l) {
   run = { kind: 'lesson', id: l.id, lesson: l, queue: l.steps.map(prep), pos: 0, total: l.steps.length,
@@ -111,6 +112,8 @@ const POOL = [...new Map(LESSONS.flatMap((l) => l.words)).entries()];
 function reviewStep(k) {
   const c = S.srs[k];
   if (c.kind === 's') {
+    // stronger cards get recalled from memory (type), weaker ones built from word tiles
+    if (c.box >= 2 || Math.random() < 0.3) return prep({ t: 'type', th: c.th, en: c.en, key: k });
     const extra = shuffle(POOL.map((p) => p[0]).filter((w) => !w.includes(' ') && !c.en.split(' ').includes(w))).slice(0, 2);
     return prep({ t: 'build', th: c.th, en: c.en, extra, key: k });
   }
@@ -134,11 +137,11 @@ function startReview() {
 
 function check() {
   const s = step();
-  const ok = s.t === 'build'
-    ? sameSentence(run.pick.map((i) => s.tokens[i]).join(' '), s.en)
+  const ok = s.t === 'build' ? sameSentence(run.pick.map((i) => s.tokens[i]).join(' '), s.en)
+    : s.t === 'type' ? [s.en, ...(s.alt || [])].some((a) => sameSentence(run.typed, a))
     : run.chosen === s.opts[0];
-  const answer = s.t === 'build' ? s.en : s.opts[0];
-  const why = s.why || (s.t === 'build' ? `${s.en} = ${s.th}` : '');
+  const answer = s.opts ? s.opts[0] : s.en;
+  const why = s.why || (s.th ? `${s.en} = ${s.th}` : '');
   run.fb = { ok, answer, why, title: ok ? pick(PRAISE) : 'ยังไม่ถูก ไม่เป็นไรนะ' };
   if (s.key && !run.graded.has(s.key)) {
     run.graded.add(s.key);
@@ -155,7 +158,9 @@ function check() {
 }
 
 function passSpeak(heard) {
-  run.fb = { ok: true, title: pick(PRAISE), why: heard ? `ระบบได้ยินว่า "${heard}"` : 'พูดออกเสียงทุกวัน ปากจะชินเอง' };
+  const s = step();
+  const why = heard ? `ระบบได้ยินว่า "${heard}"` : 'พูดออกเสียงทุกวัน ปากจะชินเอง';
+  run.fb = { ok: true, title: pick(PRAISE), why: s.hide ? `${s.en} = ${s.th}\n${why}` : why };
   run.good++;
   chime(true);
   render();
@@ -200,7 +205,7 @@ function finish() {
     xp = 10 + (r.miss ? 0 : 5);
     S.done[r.id] ??= { at: today() };
     for (const [en, th] of r.lesson.words) S.srs['w:' + en] ??= { en, th, kind: 'w', ...newCard() };
-    for (const s of r.lesson.steps) if (s.t === 'build') S.srs['s:' + s.en] ??= { en: s.en, th: s.th, kind: 's', ...newCard() };
+    for (const s of r.lesson.steps) if (s.t === 'build' || s.t === 'type') S.srs['s:' + s.en] ??= { en: s.en, th: s.th, kind: 's', ...newCard() };
   } else {
     xp = r.firstOk + (r.miss ? 0 : 5);
   }
@@ -369,16 +374,26 @@ const VIEW = {
     <div class="th-prompt">${esc(s.th)}</div>
     <div class="answer">${run.pick.map((ti, i) => `<button class="chip" data-act="untok" data-v="${i}" ${run.fb ? 'disabled' : ''}>${esc(s.tokens[ti])}</button>`).join('') || '<span class="ph">แตะคำด้านล่างเพื่อเรียงประโยค</span>'}</div>
     <div class="bank">${s.tokens.map((w, i) => `<button class="chip ${run.pick.includes(i) ? 'used' : ''}" data-act="tok" data-v="${i}" ${run.pick.includes(i) || run.fb ? 'disabled' : ''}>${esc(w)}</button>`).join('')}</div>`,
+  type: (s) => {
+    const f = run.fb, h = f && !f.ok && run.typed.trim() && speechScore(s.en, run.typed);
+    return `<div class="tag">${I.pen} พิมพ์เอง</div><h2>แปลเป็นภาษาอังกฤษ</h2>
+    <div class="th-prompt">${esc(s.th)}</div>
+    <input id="typed" class="type-in" type="text" lang="en" autocomplete="off" autocorrect="off" autocapitalize="sentences" spellcheck="false"
+      placeholder="พิมพ์ประโยคภาษาอังกฤษ..." value="${esc(run.typed)}" ${f ? 'disabled' : ''}>
+    ${h ? `<p class="hint">คำที่ขาดหรือผิดในประโยคที่ถูก:</p><p class="heard">${h.words.map((w, i) => `<span class="${h.hits[i] ? 'hit' : 'miss'}">${esc(w)}</span>`).join(' ')}</p>` : ''}
+    ${f ? '' : '<button class="link-btn" data-act="giveup">นึกไม่ออก? ดูเฉลย</button>'}`;
+  },
   speak: (s) => {
-    const h = run.heard, canMic = SR && !run.micError;
-    return `<div class="tag">${I.mic} ฝึกพูด</div><h2>พูดประโยคนี้ออกเสียง</h2>
-    <div class="say-card">${spk(s.en)}<div><b class="en">${esc(s.en)}</b><span>${esc(s.th)}</span></div></div>
+    const h = run.heard, canMic = SR && !run.micError, showEn = !s.hide || run.peek || h || run.fb;
+    return `<div class="tag">${I.mic} ${s.hide ? 'พูดเอง' : 'ฝึกพูด'}</div><h2>${s.hide ? 'พูดประโยคนี้เป็นภาษาอังกฤษ' : 'พูดประโยคนี้ออกเสียง'}</h2>
+    ${showEn ? `<div class="say-card">${spk(s.en)}<div><b class="en">${esc(s.en)}</b><span>${esc(s.th)}</span></div></div>`
+      : `<div class="th-prompt">${esc(s.th)}</div><button class="link-btn" data-act="peek">นึกไม่ออก? ดูเฉลย</button>`}
     ${h ? `<p class="heard">${h.words.map((w, i) => `<span class="${h.hits[i] ? 'hit' : 'miss'}">${esc(w)}</span>`).join(' ')}</p>
       <p class="hint">ได้ยินว่า "${esc(h.a)}" · ตรง ${Math.round(h.score * 100)}%</p>` : ''}
     ${canMic
       ? `<button class="mic ${run.listening ? 'on' : ''}" data-act="mic" ${run.fb || run.listening ? 'disabled' : ''} aria-label="กดแล้วพูด">${I.mic}</button>
-         <p class="hint">${run.fb ? '' : run.listening ? 'กำลังฟัง... พูดได้เลย' : h ? 'เกือบแล้ว! ฟังอีกรอบแล้วลองใหม่' : 'แตะไมค์แล้วพูดตาม'}</p>`
-      : `<p class="hint">${run.micError ? `ใช้ไมค์ไม่ได้ (${esc(run.micError)})` : 'เบราว์เซอร์นี้ไม่รองรับการตรวจเสียงพูด'}<br>ฟังแล้วพูดตามออกเสียงดัง ๆ จากนั้นกด "พูดแล้ว"</p>
+         <p class="hint">${run.fb ? '' : run.listening ? 'กำลังฟัง... พูดได้เลย' : h ? 'เกือบแล้ว! ฟังอีกรอบแล้วลองใหม่' : s.hide && !showEn ? 'แปลในหัว แล้วแตะไมค์พูดออกมาเลย' : 'แตะไมค์แล้วพูดตาม'}</p>`
+      : `<p class="hint">${run.micError ? `ใช้ไมค์ไม่ได้ (${esc(run.micError)})` : 'เบราว์เซอร์นี้ไม่รองรับการตรวจเสียงพูด'}<br>${s.hide ? 'พูดออกเสียงดัง ๆ ก่อน แล้วดูเฉลยเทียบ' : 'ฟังแล้วพูดตามออกเสียงดัง ๆ'} จากนั้นกด "พูดแล้ว"</p>
          ${run.fb ? '' : '<button class="btn ghost wide" data-act="selfok">พูดแล้ว</button>'}`}`;
   },
 };
@@ -390,7 +405,7 @@ function footer(s) {
     <button class="btn" data-act="next">ต่อไป</button>`;
   if (s.t === 'teach') return '<button class="btn" data-act="next">เข้าใจแล้ว</button>';
   if (s.t === 'speak') return '<button class="btn ghost" data-act="skip">ตอนนี้พูดไม่สะดวก ข้ามไปก่อน</button>';
-  const ready = s.t === 'build' ? run.pick.length : run.chosen != null;
+  const ready = s.t === 'build' ? run.pick.length : s.t === 'type' ? run.typed.trim() : run.chosen != null;
   return `<button class="btn" data-act="check" ${ready ? '' : 'disabled'}>ตรวจคำตอบ</button>`;
 }
 
@@ -441,6 +456,7 @@ function render() {
   // auto-play the sentence once on listen steps
   const s = run && !run.result && step();
   if (s && !run.fb && !run.spoken && (s.t === 'listen' || s.sayFirst)) { run.spoken = true; setTimeout(() => say(s.en || s.say), 300); }
+  if (s?.t === 'type' && !run.fb) document.getElementById('typed')?.focus();
 }
 
 window.addEventListener('hashchange', () => { render(); scrollTo(0, 0); if (location.hash === '#/path') document.querySelector('.stone.current')?.scrollIntoView({ block: 'center' }); });
@@ -452,6 +468,8 @@ const ACT = {
   tok: (v) => { run.pick.push(+v); render(); },
   untok: (v) => { run.pick.splice(+v, 1); render(); },
   check,
+  giveup: () => { run.typed = ''; check(); },
+  peek: () => { run.peek = true; say(step().en); render(); },
   next,
   mic,
   selfok: () => passSpeak(),
@@ -485,6 +503,12 @@ document.addEventListener('click', (e) => {
   const el = e.target.closest('[data-act]');
   if (el && !el.disabled) ACT[el.dataset.act]?.(el.dataset.v, el);
 });
+document.addEventListener('input', (e) => {
+  if (e.target.id !== 'typed' || !run) return;
+  run.typed = e.target.value; // no re-render while typing, just toggle the check button
+  const b = document.querySelector('.foot .btn');
+  if (b) b.disabled = !run.typed.trim();
+});
 document.addEventListener('change', async (e) => {
   if (e.target.id !== 'imp' || !e.target.files[0]) return;
   try {
@@ -495,7 +519,7 @@ document.addEventListener('change', async (e) => {
   } catch { toast('ไฟล์นี้ไม่ใช่ไฟล์สำรองของ Daily English'); }
 });
 document.addEventListener('keydown', (e) => {
-  if (!run || e.metaKey || e.ctrlKey) return;
+  if (!run || e.metaKey || e.ctrlKey || (e.target.tagName === 'INPUT' && e.key !== 'Enter')) return;
   if (e.key === 'Enter') document.querySelector('.foot .btn:not([disabled]):not(.ghost), .finish .btn')?.click();
   else if (/^[1-9]$/.test(e.key)) document.querySelectorAll('.opts .opt')[+e.key - 1]?.click();
 });

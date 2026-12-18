@@ -171,6 +171,11 @@ h2.sec { font-size: 17px; margin: 26px 0 10px; }
 .bank { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
 .chip { padding: 10px 15px; border-radius: 13px; background: var(--paper); border: 2px solid var(--line); font-weight: 700; font-size: 17px; box-shadow: 0 2px 0 var(--line); transition: opacity .15s; }
 .chip.used { opacity: .2; }
+.type-in { width: 100%; font: inherit; font-size: 19px; font-weight: 600; color: var(--ink); padding: 16px; border-radius: 16px; border: 2px solid var(--line); background: var(--paper); outline: none; }
+.type-in:focus { border-color: var(--violet); }
+.type-in:disabled { opacity: .8; }
+.type-in + .hint { margin-top: 16px; }
+.link-btn { display: block; margin: 14px auto 0; color: var(--violet); font-weight: 700; font-size: 14px; text-decoration: underline; text-underline-offset: 3px; }
 .play { display: flex; gap: 12px; align-items: flex-end; margin: 4px 0 22px; }
 .play.sm { margin: -4px 0 16px; }
 .big-sp { width: 100px; height: 100px; border-radius: 30px; background: var(--grad); color: #fff; font-size: 44px; display: grid; place-items: center; box-shadow: 0 10px 24px rgba(255, 106, 61, .35); }

@@ -32,6 +32,9 @@ test('Leitner review: right moves up a box, wrong resets, due order', () => {
 test('answers and speech compare by words, contractions expanded', () => {
   assert.ok(sameSentence("I'm hungry.", 'i am hungry'));
   assert.ok(!sameSentence('They have a house big', 'They have a big house'));
+  assert.ok(sameSentence('I go to work at 8', 'I go to work at eight.'));
+  assert.ok(sameSentence('i’m not hungry', 'I am not hungry'));
+  assert.ok(!sameSentence('She drink tea', 'She drinks tea'));
   assert.equal(speechScore("He isn't here.", 'he is not here').score, 1);
   const s = speechScore('I study English every day.', 'I study English today');
   assert.deepEqual(s.hits, [true, true, true, false, false]);
@@ -47,6 +50,7 @@ test('course content is well-formed', () => {
       if (s.opts) assert.equal(new Set(s.opts).size, s.opts.length, `${l.id}: duplicate options`);
       if (s.t === 'teach') assert.ok(s.th && s.ex.length, `${l.id}: teach needs Thai + examples`);
       if (s.t === 'build') assert.ok(s.th && !/[.?!]$/.test(s.en), `${l.id}: build "${s.en}"`);
+      if (s.t === 'type' || s.t === 'speak') assert.ok(s.th && s.en, `${l.id}: ${s.t} needs th + en`);
     }
   }
 });

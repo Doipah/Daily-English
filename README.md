@@ -20,9 +20,10 @@ No build step and no dependencies. Plain HTML/CSS/JS modules, served by any stat
 
 - **Daily goal + streak.** Pick 10/20/30/50 XP a day. The streak counts days you hit the goal.
 - **Short lessons.** A teacher's note in Thai, then exercises: multiple choice, build the sentence, listen and pick, speak. Wrong answers come back at the end of the lesson.
+- **Recall, not just recognition.** *Type it yourself* (Thai → type the English, no word tiles) and *speak from Thai* (English hidden until you answer). In review, sentences you know well are typed from memory instead of built from tiles.
 - **Spaced repetition review.** Words and sentences from finished lessons go into a review deck (Leitner boxes: 1 → 2 → 4 → 7 → 14 → 30 → 60 → 120 days).
 - **Speaking & listening.** Browser-native only: `speechSynthesis` reads the English aloud, `SpeechRecognition` checks your speaking (Chrome / Safari). No paid services.
-- **12-month path (A0 → B1, Jan–Dec 2027).** 24 units, 2 a month. Units 1–3 are written (12 lessons). The rest are on the map.
+- **12-month path (A0 → B1, Jan–Dec 2027).** 24 units, 2 a month. Units 1–4 are written (16 lessons). The rest are on the map.
 - **Local only.** Progress lives in `localStorage` on this device. Use *ฉัน → ส่งออกไฟล์* to back up.
 - **PWA.** Installable, works offline after the first visit.
 
