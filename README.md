@@ -24,6 +24,7 @@ No build step and no dependencies. Plain HTML/CSS/JS modules, served by any stat
 - **See it, don't just read it.** 77 words have a real photo (`img/w/`, from Pixabay, see [photo credits](docs/photo-credits.md)); abstract words like *I, my, what* keep an emoji. Each lesson opens with picture word cards, then *tap the picture* / *name the picture* quizzes. Sentence prompts show a picture row in English word order. The teacher's examples are color-coded by sentence part (subject, verb, object…), English and Thai side by side, so word-order differences jump out.
 - **Spaced repetition review.** Words and sentences from finished lessons go into a review deck (Leitner boxes: 1 → 2 → 4 → 7 → 14 → 30 → 60 → 120 days).
 - **Speaking & listening.** Browser-native only: `speechSynthesis` reads the English aloud, `SpeechRecognition` checks your speaking (Chrome / Safari). No paid services.
+- **Vocabulary by category (คำศัพท์ tab).** 139 everyday things in 9 groups: around the house, kitchen, personal care, clothes, shoes & accessories, vehicles, devices, tools, office. Each word has a photo and Thai meaning; tap to hear it. *Practice this group* runs 8 words (least-known first) and adds them to the review deck.
 - **12-month path (A0 → B1, Jan–Dec 2027).** 24 units, 2 a month. Units 1–4 are written (16 lessons). The rest are on the map.
 - **Local only.** Progress lives in `localStorage` on this device. Use *ฉัน → ส่งออกไฟล์* to back up.
 - **PWA.** Installable, works offline after the first visit.

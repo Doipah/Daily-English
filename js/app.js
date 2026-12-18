@@ -1,4 +1,5 @@
 import { UNITS, LEVELS, LESSONS, TARGET } from './course.js';
+import { CATS } from './vocab.js';
 import {
   dayKey, addDays, daysBetween, streak, bestStreak, addXp,
   grade, newCard, dueKeys, sameSentence, speechScore, shuffle,
@@ -39,6 +40,7 @@ const I = {
   check: ic('<path d="M5 12.5l4.5 4.5L19 7"/>'),
   lock: ic('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>'),
   play: ic('<path d="M8 5l11 7-11 7z" fill="currentColor"/>'),
+  grid: ic('<rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/>'),
   pen: ic('<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>'),
 };
 const LOGO = `<svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FF9A3D"/><stop offset="1" stop-color="#E2456B"/></linearGradient></defs><rect width="64" height="64" rx="18" fill="url(#lg)"/><path d="M15 43a17 17 0 0 1 34 0z" fill="#fff"/><path d="M11 48h42" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M32 11v6M17 18l4 4M47 18l-4 4" stroke="#FFE3A3" stroke-width="4" stroke-linecap="round"/></svg>`;
@@ -102,22 +104,26 @@ const step = () => run.queue[run.pos];
 const INFO = new Set(['teach', 'cards']); // steps that teach, not test
 const resetStep = () => Object.assign(run, { chosen: null, pick: [], typed: '', peek: false, fb: null, heard: null, listening: false, spoken: false });
 
-// Every [en, th] word in the course, used for wrong options.
-const POOL = [...new Map(LESSONS.flatMap((l) => l.words)).entries()];
+// Every [en, th] word (categories + course), used for wrong options. Course wording wins.
+const POOL = [...new Map([...CATS.flatMap((c) => c.words.map(([en, th]) => [en, th])), ...LESSONS.flatMap((l) => l.words)]).entries()];
 const picWhy = (en, th) => `${photo(en) ? '' : PIC[en] || ''} ${en} = ${th}`.trim();
 // photo if we have one, else the emoji
 const art = (en, cls = 'art') => (photo(en) ? `<img class="${cls}" src="${photo(en)}" alt="" loading="lazy">` : `<span class="${cls} emo">${PIC[en] || '💬'}</span>`);
 // other pictured words for wrong options: this lesson's first, same kind (photo/emoji) first
+// A word and its broader word can't both be options (sneakers are also shoes).
+const KIND_OF = { sneakers: 'shoes', boots: 'shoes', sandals: 'shoes', 'flip-flops': 'shoes', 'high heels': 'shoes', jeans: 'pants', laptop: 'computer', 'T-shirt': 'shirt', taxi: 'car' };
+const hasPic = (en) => !!(photo(en) || PIC[en]);
 const near = (en, n, first = []) => {
-  const all = [...new Set([...shuffle(first), ...shuffle(POOL)].map((w) => w[0]))].filter((e) => e !== en && PIC[e]);
+  const all = [...new Set([...shuffle(first), ...shuffle(POOL)].map((w) => w[0]))].filter((e) => e !== en && hasPic(e) && KIND_OF[e] !== en && KIND_OF[en] !== e);
   const same = (e) => !photo(e) === !photo(en);
   return [...all.filter(same), ...all.filter((e) => !same(e))].slice(0, n);
 };
 const tapPic = ([en, th], first, key) => ({ t: 'choice', q: 'แตะภาพที่ตรงกับคำนี้', word: en, opts: [en, ...near(en, 3, first)], say: en, sayFirst: true, why: picWhy(en, th), key });
+const meanIt = ([en, th], first) => ({ t: 'choice', q: `"${en}" แปลว่าอะไร?`, opts: [th, ...shuffle(first.filter((w) => w[0] !== en && w[1] !== th)).slice(0, 2).map((w) => w[1])], say: en, sayFirst: true, why: picWhy(en, th) });
 const nameIt = ([en, th], first, key) => ({ t: 'choice', q: 'ภาพนี้คือคำว่าอะไร?', show: en, opts: [en, ...near(en, 2, first)], say: en, why: picWhy(en, th), key });
 
 function startLesson(l) {
-  const [a, b] = shuffle(l.words.filter(([en]) => PIC[en]));
+  const [a, b] = shuffle(l.words.filter(([en]) => hasPic(en)));
   const queue = [{ t: 'cards', words: l.words }, ...(b ? [tapPic(a, l.words), nameIt(b, l.words)] : []), ...l.steps].map(prep);
   run = { kind: 'lesson', id: l.id, lesson: l, queue, pos: 0, total: queue.length,
     q: queue.filter((s) => !INFO.has(s.t)).length, good: 0, miss: 0, firstOk: 0, graded: new Set() };
@@ -134,13 +140,23 @@ function reviewStep(k) {
   }
   const others = shuffle(POOL.filter((p) => p[0] !== c.en && p[1] !== c.th)).slice(0, 2);
   const why = picWhy(c.en, c.th);
-  switch (Math.floor(Math.random() * (PIC[c.en] ? 5 : 3))) {
+  switch (Math.floor(Math.random() * (hasPic(c.en) ? 5 : 3))) {
     case 3: return prep(tapPic([c.en, c.th], [], k));
     case 4: return prep(nameIt([c.en, c.th], [], k));
     case 0: return prep({ t: 'choice', q: `"${c.en}" แปลว่าอะไร?`, opts: [c.th, ...others.map((p) => p[1])], key: k, why, say: c.en, sayFirst: true });
     case 1: return prep({ t: 'choice', q: `"${c.th}" ภาษาอังกฤษคือ?`, opts: [c.en, ...others.map((p) => p[0])], key: k, why, say: c.en });
     default: return prep({ t: 'listen', en: c.en, opts: [c.en, ...others.map((p) => p[0])], key: k, why });
   }
+}
+
+// Category practice: 8 words, least-known first (not in the deck yet, then lowest box).
+function startCat(cat) {
+  const box = (en) => S.srs['w:' + en]?.box ?? -1;
+  const ws = shuffle(cat.words).sort((a, b) => box(a[0]) - box(b[0])).slice(0, 8).map(([en, th]) => [en, th]);
+  const quiz = shuffle(ws.map((w, i) => [tapPic, nameIt, meanIt][i % 3](w, cat.words)));
+  const queue = [{ t: 'cards', words: ws }, ...quiz].map(prep);
+  run = { kind: 'cat', cat, words: ws, queue, pos: 0, total: queue.length, q: quiz.length, good: 0, miss: 0, firstOk: 0, graded: new Set() };
+  resetStep();
 }
 
 function startReview() {
@@ -223,6 +239,9 @@ function finish() {
     S.done[r.id] ??= { at: today() };
     for (const [en, th] of r.lesson.words) S.srs['w:' + en] ??= { en, th, kind: 'w', ...newCard() };
     for (const s of r.lesson.steps) if (s.t === 'build' || s.t === 'type') S.srs['s:' + s.en] ??= { en: s.en, th: s.th, kind: 's', ...newCard() };
+  } else if (r.kind === 'cat') {
+    xp = 10 + (r.miss ? 0 : 5);
+    for (const [en, th] of r.words) S.srs['w:' + en] ??= { en, th, kind: 'w', ...newCard() };
   } else {
     xp = r.firstOk + (r.miss ? 0 : 5);
   }
@@ -340,6 +359,26 @@ function reviewPage() {
   }).join('')}</ul>` : ''}`;
 }
 
+function wordsPage() {
+  const n = CATS.reduce((a, c) => a + c.words.length, 0);
+  return `
+  <header class="page-h"><h1>คำศัพท์ตามหมวด</h1><p>${CATS.length} หมวด · ${n} คำ · ของรอบตัวที่เจอทุกวัน</p></header>
+  <div class="cats">${CATS.map((c) => {
+    const k = c.words.filter((w) => S.srs['w:' + w[0]]).length;
+    return `<a class="cat" href="#/words/${c.id}">${art(c.words[0][0])}<div><b>${esc(c.th)}</b><small>${esc(c.en)} · ${c.words.length} คำ${k ? ` · ฝึกแล้ว ${k}` : ''}</small><div class="bar"><i style="width:${Math.max(2, (100 * k) / c.words.length)}%"></i></div></div></a>`;
+  }).join('')}</div>`;
+}
+
+function catPage(c) {
+  const k = c.words.filter((w) => S.srs['w:' + w[0]]).length;
+  return `
+  <a class="back" href="#/words">‹ ทุกหมวด</a>
+  <header class="page-h"><h1>${esc(c.th)}</h1><p>${esc(c.en)} · ${c.words.length} คำ · ฝึกแล้ว ${k}</p></header>
+  <button class="btn wide" data-act="cat-go" data-v="${c.id}">ฝึกหมวดนี้ทีละ 8 คำ ${I.play}</button>
+  <p class="hint left cat-hint">แตะการ์ดเพื่อฟังเสียง · คำที่ฝึกแล้ว (✓) จะเข้าคลังทบทวนให้อัตโนมัติ</p>
+  <div class="wcards">${c.words.map(([en, th]) => `<button class="wcard ${S.srs['w:' + en] ? 'have' : ''}" data-act="say" data-v="${esc(en)}">${art(en)}<b>${esc(en)}</b><small>${esc(th)}</small></button>`).join('')}</div>`;
+}
+
 function me() {
   const keys = Object.keys(S.srs), t = today();
   const tiles = [
@@ -447,11 +486,11 @@ function runView() {
     const { xp, acc, justMet, streak: st } = run.result, left = Math.max(0, S.goal - xpToday());
     return `<div class="finish">
       <div class="sunburst">${BIG_SUN}</div>
-      <h1>${run.kind === 'lesson' ? 'จบบทเรียนแล้ว!' : 'ทบทวนเสร็จแล้ว!'}</h1>
-      <p class="muted">${run.kind === 'lesson' ? `${esc(run.lesson.title)} · ${esc(run.lesson.th)}` : 'ความจำของคุณแน่นขึ้นอีกนิด'}</p>
+      <h1>${{ lesson: 'จบบทเรียนแล้ว!', cat: 'ฝึกคำศัพท์เสร็จแล้ว!' }[run.kind] || 'ทบทวนเสร็จแล้ว!'}</h1>
+      <p class="muted">${run.kind === 'lesson' ? `${esc(run.lesson.title)} · ${esc(run.lesson.th)}` : run.kind === 'cat' ? esc(run.cat.th) : 'ความจำของคุณแน่นขึ้นอีกนิด'}</p>
       <div class="trio"><div><b>+${xp}</b><small>XP</small></div><div><b>${acc}%</b><small>แม่นยำ</small></div><div><b>${st}</b><small>วันติดต่อกัน</small></div></div>
       ${justMet ? `<div class="banner">${I.sun} ถึงเป้าหมายวันนี้แล้ว! สตรีค ${st} วัน</div>` : left ? `<p class="muted">อีก ${left} XP ถึงเป้าหมายวันนี้</p>` : ''}
-      ${run.kind === 'lesson' ? '<p class="muted small">คำศัพท์และประโยคจากบทนี้เข้าคลังทบทวนแล้ว</p>' : ''}
+      ${run.kind === 'lesson' ? '<p class="muted small">คำศัพท์และประโยคจากบทนี้เข้าคลังทบทวนแล้ว</p>' : run.kind === 'cat' ? `<p class="muted small">คำศัพท์ ${run.words.length} คำเข้าคลังทบทวนแล้ว</p>` : ''}
       <button class="btn" data-act="home">ไปต่อ</button>
     </div>`;
   }
@@ -467,13 +506,17 @@ function runView() {
 
 // ── Router ────────────────────────────────────────────────────────
 function render() {
-  const [, page = '', arg] = location.hash.split('/');
-  const full = page === 'lesson' || (page === 'review' && arg === 'go');
+  const [, page = '', arg, sub] = location.hash.split('/');
+  const cat = page === 'words' && CATS.find((c) => c.id === arg);
+  const full = page === 'lesson' || (page === 'review' && arg === 'go') || (!!cat && sub === 'go');
   document.body.classList.toggle('full', full);
   if (page === 'lesson') {
     const l = LESSONS.find((x) => x.id === arg);
     if (!l || !isOpen(l)) { toast('เรียนบทก่อนหน้าให้จบก่อนนะ'); location.replace('#/path'); return; }
     if (run?.id !== l.id) startLesson(l);
+    $app.innerHTML = runView();
+  } else if (cat && sub === 'go') {
+    if (run?.kind !== 'cat' || run.cat !== cat) startCat(cat);
     $app.innerHTML = runView();
   } else if (full) {
     if (!Object.keys(S.srs).length) { location.replace('#/review'); return; }
@@ -481,10 +524,10 @@ function render() {
     $app.innerHTML = runView();
   } else {
     run = null;
-    $app.innerHTML = ({ path, review: reviewPage, me }[page] || home)();
+    $app.innerHTML = cat ? catPage(cat) : ({ path, words: wordsPage, review: reviewPage, me }[page] || home)();
   }
   const n = due().length;
-  document.getElementById('tabs').innerHTML = [['', I.home, 'วันนี้'], ['path', I.map, 'เส้นทาง'], ['review', I.review, 'ทบทวน', n], ['me', I.user, 'ฉัน']]
+  document.getElementById('tabs').innerHTML = [['', I.home, 'วันนี้'], ['path', I.map, 'เส้นทาง'], ['words', I.grid, 'คำศัพท์'], ['review', I.review, 'ทบทวน', n], ['me', I.user, 'ฉัน']]
     .map(([p, icon, label, b]) => `<a href="#/${p}" class="${page === p ? 'on' : ''}">${icon}<span>${label}</span>${b ? `<i>${b}</i>` : ''}</a>`).join('');
   // auto-play the sentence once on listen steps
   const s = run && !run.result && step();
@@ -507,8 +550,13 @@ const ACT = {
   mic,
   selfok: () => passSpeak(),
   skip: () => { run.good++; next(); },
-  quit: () => { if (confirm('ออกจากบทเรียนนี้? ความคืบหน้าในบทนี้จะไม่ถูกบันทึก')) { run = null; location.hash = '#/path'; } },
-  home: () => { run = null; location.hash = '#/'; },
+  quit: () => {
+    if (!confirm('ออกจากบทเรียนนี้? ความคืบหน้าในบทนี้จะไม่ถูกบันทึก')) return;
+    const back = { cat: `#/words/${run.cat?.id}`, review: '#/review' }[run.kind] || '#/path';
+    run = null; location.hash = back;
+  },
+  home: () => { const back = run?.kind === 'cat' ? `#/words/${run.cat.id}` : '#/'; run = null; location.hash = back; },
+  'cat-go': (v) => { location.hash = `#/words/${v}/go`; },
   locked: () => toast('เรียนบทก่อนหน้าให้จบก่อนนะ'),
   'review-go': () => { location.hash = '#/review/go'; },
   goal: (v) => {

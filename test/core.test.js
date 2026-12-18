@@ -79,3 +79,17 @@ test('colored examples line up with their sentences', () => {
     if (tr) assert.equal(tr.split('|').map((c) => c.slice(0, c.lastIndexOf(':'))).join(''), th, `${l.id} "${th}": chunks must spell the Thai`);
   }
 });
+
+test('vocabulary categories: unique words, Thai meaning, a photo for each', async () => {
+  const { CATS } = await import('../js/vocab.js');
+  const all = CATS.flatMap((c) => c.words.map((w) => w[0]));
+  assert.equal(new Set(all).size, all.length, 'a word is in two categories');
+  assert.equal(new Set(CATS.map((c) => c.id)).size, CATS.length);
+  for (const c of CATS) {
+    assert.ok(c.words.length >= 8, `${c.id}: practice needs 8 words`);
+    for (const [en, th] of c.words) {
+      assert.ok(th, `${en}: no Thai`);
+      assert.ok(photo(en) && existsSync(new URL('../' + photo(en), import.meta.url)), `${en}: no photo`);
+    }
+  }
+});

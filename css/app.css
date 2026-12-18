@@ -299,3 +299,15 @@ h2.sec { font-size: 17px; margin: 26px 0 10px; }
 .pic-big .art.emo { font-size: 88px; }
 .art.sm { width: 44px; height: 44px; aspect-ratio: auto; flex: none; border-radius: 10px; }
 .art.sm.emo { font-size: 22px; }
+/* Vocabulary by category */
+.cats { display: grid; gap: 10px; }
+.cat { display: flex; gap: 14px; align-items: center; background: var(--paper); border-radius: 18px; padding: 10px; box-shadow: var(--shadow); }
+.cat .art { width: 84px; height: 84px; aspect-ratio: auto; flex: none; border-radius: 14px; }
+.cat > div { flex: 1; min-width: 0; }
+.cat b { display: block; font-size: 17px; }
+.cat small { color: var(--muted); font-size: 13px; }
+.cat .bar { margin-top: 8px; }
+.back { display: inline-block; color: var(--coral); font-weight: 800; margin-bottom: 6px; }
+.cat-hint { margin: 16px 0 14px; }
+.wcard { position: relative; }
+.wcard.have::after { content: "✓"; position: absolute; top: 8px; right: 8px; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: var(--ok); color: #fff; font-size: 13px; font-weight: 800; }
