@@ -12,7 +12,8 @@
       "test/**",
       "package.json",
       "README.md",
-      "scripts/**"
+      "scripts/**",
+      "firestore.rules"
     ],
     "headers": [
       {
@@ -25,5 +26,8 @@
         ]
       }
     ]
+  },
+  "firestore": {
+    "rules": "firestore.rules"
   }
 }

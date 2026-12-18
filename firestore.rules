@@ -1,0 +1,14 @@
+rules_version = '2';
+// Feedback from the app: anyone can add a short note, nobody can read, change or delete through the API.
+// Read it in the Firebase console (Firestore → feedback).
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /feedback/{id} {
+      allow create: if request.resource.data.keys().hasOnly(['text', 'ctx', 'at', 'ua'])
+        && request.resource.data.text is string && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 2000
+        && request.resource.data.ctx is string && request.resource.data.ctx.size() <= 500
+        && request.resource.data.at is string && request.resource.data.at.size() <= 40
+        && request.resource.data.ua is string && request.resource.data.ua.size() <= 300;
+    }
+  }
+}

@@ -2,13 +2,13 @@
 // the first band you don't pass is your level, and its first missed unit is where you start.
 // Each question is a normal `choice` step (opts[0] is correct) tagged with the unit it checks (u).
 // Listening items: `say` is played (at `rate`), the English is never shown, answers are Thai.
-// u: 29 = beyond this course (past B2).
+// u: 33 = beyond this course (past C1).
 
 const L = (u, say, rate, opts) => ({ u, t: 'choice', tag: 'ฟังแล้วแปล', q: 'ฟังแล้วเลือกความหมาย', say, sayFirst: true, rate, opts });
 const C = (u, q, opts) => ({ u, t: 'choice', q, opts });
 
 export const PASS = 0.75;
-export const BEYOND = 29;
+export const BEYOND = 33;
 
 export const BANDS = [
   {
@@ -65,6 +65,17 @@ export const BANDS = [
       L(28, "Don't worry about it. It's not a big deal.", 1.1, ['ไม่ต้องห่วง ไม่ใช่เรื่องใหญ่', 'อย่ากังวล มันใหญ่มาก', 'ไม่ต้องห่วง เดี๋ยวฉันจัดการให้', 'อย่าคิดมาก มันยากนะ']),
     ],
   },
+  {
+    id: 'C1', qs: [
+      L(29, 'I was wondering if you could take a look at this.', 1.1, ['ช่วยดูอันนี้ให้หน่อยได้ไหม', 'ฉันสงสัยว่าคุณดูอันนี้แล้วหรือยัง', 'ฉันอยากรู้ว่าคุณคิดอะไรอยู่', 'คุณเคยเห็นอันนี้มาก่อนไหม']),
+      C(29, 'เพื่อนชวนไปงาน แล้วคุณตอบว่า "I\'d love to, but I\'ve got a lot on this week." หมายถึง', ['ไปไม่ได้ (ปฏิเสธอย่างสุภาพ)', 'ไปแน่นอน', 'ยังไม่แน่ใจ ขอดูก่อน', 'อยากไปแต่ไม่มีใครไปด้วย']),
+      C(30, '___ did I expect to see him there.', ['Never', 'Ever', 'Not', 'No']),
+      C(30, 'เลือกประโยคที่เน้นว่า "สิ่งที่ฉันต้องการคือเวลา"', ['What I need is time.', 'What I need it is time.', 'What do I need is time.', 'That I need is time.']),
+      C(31, '___ it was raining, we went out.', ['Even though', 'Despite', 'Unless', 'Whereas']),
+      L(31, "If I'd taken that job, I'd be living in London now.", 1.1, ['ถ้าตอนนั้นรับงานนั้น ป่านนี้คงอยู่ลอนดอนแล้ว', 'ฉันรับงานนั้นแล้ว ตอนนี้เลยอยู่ลอนดอน', 'ถ้าได้งานนั้น ฉันจะย้ายไปลอนดอน', 'ฉันเคยอยู่ลอนดอนตอนทำงานนั้น']),
+      L(32, "It's based on a true story, but the ending's totally made up.", 1.1, ['สร้างจากเรื่องจริง แต่ตอนจบแต่งขึ้นเองทั้งหมด', 'เป็นเรื่องแต่ง แต่ตอนจบเกิดขึ้นจริง', 'สร้างจากเรื่องจริงทั้งเรื่อง รวมถึงตอนจบด้วย', 'เรื่องจริงจบไม่สวย เลยตัดตอนจบออก']),
+    ],
+  },
 ];
 
 // What each level means, with the movie goal as the yardstick.
@@ -74,6 +85,7 @@ export const LEVEL_INFO = {
   A2: { name: 'Elementary', can: 'เล่าเรื่อง วางแผน เปรียบเทียบ และให้เหตุผลได้', movie: 'ดูการ์ตูนหรือซีรีส์ง่าย ๆ ด้วยซับอังกฤษ' },
   B1: { name: 'Conversation', can: 'คุยงานและเดินทางได้จริง แสดงความเห็นได้', movie: 'ดูหนังซับอังกฤษแล้วตามเรื่องได้' },
   B2: { name: 'Fluent-ish', can: 'ฟังพูดเร็ว ภาษาพูด สำนวน และประโยคซับซ้อนได้', movie: 'ดูหนังไม่มีซับ เข้าใจเกือบทั้งหมด' },
+  C1: { name: 'Advanced', can: 'เข้าใจความหมายแฝง น้ำเสียง การเน้น และโต้แย้งเรื่องซับซ้อนได้', movie: 'ดูหนังไม่มีซับ จับมุก ประชด และความหมายแฝงได้' },
 };
 
 // answers: [{ band, u, ok }] in the order taken. Returns the level to study and the unit to start at.

@@ -19,5 +19,12 @@
   <div id="app"></div>
   <nav id="tabs" aria-label="เมนูหลัก"></nav>
   <div id="toast" role="status" aria-live="polite"></div>
+  <dialog id="feedback" class="sheet" aria-labelledby="fb-h">
+    <h3 id="fb-h">ส่งความเห็น / แจ้งปัญหา</h3>
+    <p class="muted small">เจอเฉลยผิด เสียงแปลก ๆ หรืออยากให้มีอะไรเพิ่ม บอกได้เลย ไม่ต้องใส่ชื่อ</p>
+    <textarea id="fb-text" class="type-in" rows="5" maxlength="2000" lang="th" placeholder="พิมพ์ที่นี่..."></textarea>
+    <p class="muted small" id="fb-ctx"></p>
+    <div class="row-btns"><button class="btn ghost" data-act="fb-close">ยกเลิก</button><button class="btn" data-act="fb-send">ส่ง</button></div>
+  </dialog>
 </body>
 </html>

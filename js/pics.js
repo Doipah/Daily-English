@@ -143,6 +143,26 @@ export const PIC = {
   'my bad': '🙇😬', 'no big deal': '🤷‍♂️👌', 'For real?': '👀‼️', chill: '🧊😌', "I'm in.": '✋🙋', "I'm done.": '😮‍💨🛑', 'You got this.': '🔥💪', "What's up with...?": '🤨👉',
   'He said...': '👨💬', 'told me': '🗣️➡️🙋', 'told me to': '🗣️👉', 'told me not to': '🗣️🚫', 'asked me to': '🙏🧍', 'asked if': '❓🗣️', apparently: '👂📰', 'be like': '🎭💬',
   'nail it': '🎯🔨', 'blew it': '💥😖', 'a disaster': '🌋', awkward: '🦗😶', 'Tell me everything.': '👂📖', 'Congrats!': '🎉👏', "I can't believe it.": '🙀', 'You deserve it.': '🏆😊',
+  // u29
+  'I was wondering if...': '🤔🙏', 'Would it be possible to...?': '🙇❔', 'by any chance': '🎲❔', 'when you get a chance': '🕰️👌', "I'm not entirely sure...": '🫤', 'It might be worth...': '🔍💡', perhaps: '⚖️🤔', slightly: '🤏🔻',
+  "I'm afraid...": '😬🙏', "I'd love to, but...": '🥰🙅', unfortunately: '🥀', 'That might be a bit difficult.': '🧗😬', 'Let me get back to you.': '📞🔙', "I'll think about it.": '🤔⏳', 'Maybe another time.': '📆🔜', "We'll see.": '🤷👀',
+  'Not bad at all.': '😋👍', 'quite good': '🙂👌', 'not the best': '🥉', 'a bit of a problem': '🔥🤏', "I'm not a huge fan of...": '😒', "That's an interesting idea.": '🤨💡', 'With all due respect,': '🙇⚔️', "I hear what you're saying.": '👂🧱',
+  'Can I ask you a favor?': '🥺🙏', 'look after': '👀🐈', 'a lot on my plate': '🍽️📚', tricky: '🪤', "I'll have to check.": '📋🔍', 'I wish I could, but...': '🌠🙅', "So that's a no?": '❌❓', 'take the hint': '🫢💡',
+  // u30
+  'What I need is...': '❗👆', 'What I mean is...': '💬🎯', 'What happened was...': '🎬⏪', 'All I want is...': '🥺☝️', 'The thing is,': '😬💬', 'The point is,': '📌☝️', 'The truth is,': '🪞💬', "That's what I'm saying!": '🙌💬',
+  'It was... who...': '👉🧑', 'not me': '🙅‍♂️👈', 'the one who': '☝️🧍', "It's not that...": '🚫💭', 'I do care.': '💗❗', 'I did tell you!': '🗣️❗', 'I really do.': '💯❤️', 'Do come in.': '🚪🤗',
+  'Never have I...': '🎭0️⃣', 'Not once did...': '1️⃣🚫', 'Only then did...': '💡⏪', 'Little did I know': '🙈🔮', 'Not only did...': '➕➕', 'Under no circumstances': '🛑⚠️', 'No way am I...': '🙅🔥', 'Never again.': '✋🔁',
+  absolutely: '💯✅', totally: '💯🔥', literally: '🤯💬', 'way too': '⬆️⬆️', 'the whole time': '🕐🕛', 'at all': '🚫🤏', 'so much': '💞', 'I mean it.': '😤💯',
+  // u31
+  'Granted,': '👌🤏', 'That said,': '✅🔁', 'Having said that,': '🗣️🔁', 'Even so,': '💪➡️', 'I take your point, but...': '👂☝️', 'To be fair,': '⚖️🙂', 'on the other hand': '🫲🫱', downside: '⬇️👎',
+  although: '🌧️🚶', 'even though': '💦🏁', though: '🤔↩️', despite: '⛈️🚶', 'in spite of': '⛈️🏃', whereas: '☕🆚🍵', however: '🔀💬', 'the fact that': '📰✅',
+  unless: '❌🌦️', 'as long as': '👌📜', 'provided that': '📜✍️', 'only if': '☝️🌦️', 'in case': '☂️🌦️', 'just in case': '🎒🩹', otherwise: '⚠️➡️', 'even if': '🌦️💪',
+  'by now': '🕰️✅', 'job offer': '💼📨', 'turn down': '✋📨', stubborn: '🐂', 'pros and cons': '➕➖', 'worth the risk': '🎲👍', convince: '🧲🧠', "You've convinced me.": '🏳️🙂',
+  // u32
+  "What's it about?": '🎬❓', "It's set in...": '🎬📍', 'based on a true story': '📰🎬', 'the main character': '🌟🧍', plot: '🧵', 'Spoiler alert!': '⚠️🎬', 'the twist': '🎬🔀', 'the ending': '🎬🔚',
+  gripping: '😬🍿', overrated: '📈🤨', predictable: '🔮🥱', 'It grew on me.': '🌱❤️', 'a must-see': '🎬💯', 'plot hole': '🧵🕳️', 'spot on': '🎯👌', moving: '🥹',
+  'It was shot in...': '🎥📍', 'directed by': '📣🎬', "It's said to be...": '👥💬', 'is believed to': '👥🙏', pun: '🔤😜', 'No pun intended.': '😇🔤', 'I see what you did there.': '😏👀', deadpan: '😑🎤',
+  'blew my mind': '🧠💥', goosebumps: '😳⚡', 'worth watching': '👀👍', "I'd give it...": '🔟⭐', cliffhanger: '🧗😱', sequel: '🎬2️⃣', 'binge-watch': '📺🍿', 'after the credits': '🎞️⏭️',
 };
 
 // Words with a real photo in img/w/ (Pixabay, free to use, see docs/photo-credits.md).
@@ -189,6 +209,14 @@ const EXTRA = {
   missed: '🥲', taxi: '🚕', bike: '🚲', job: '💼', fault: '⚠️', safe: '🛟', wish: '🌠', exam: '📝',
   leg: '🦵', arm: '💪', stage: '🎭', news: '📰', honest: '😇', honesty: '😇', nervous: '😬', 'second interview': '🎙️2️⃣',
   prepared: '📋', ceremony: '⛪', 'he was like': '🎭💬', 'she was like': '🎭💬',
+  // u29–u32 sentences
+  realize: '💡', plans: '🗓️', care: '💗', favor: '🙏', proud: '🥹', son: '👦', landlord: '🏠🔑', puppy: '🐶',
+  jazz: '🎷', font: '🔤', allergic: '🤧', pets: '🐾', strict: '📏', crying: '😭', canceled: '❌', camping: '🏕️',
+  lie: '🤥', complain: '😤', checking: '🔍', check: '🔍', woke: '🐓', missing: '🥲', eating: '😋', told: '🗣️',
+  need: '🙏', life: '🌱', change: '🔄', losing: '😵‍💫', week: '📅', huge: '🦕', risky: '⚠️', snacks: '🍪',
+  chef: '👨‍🍳', thief: '🦹', letter: '✉️', father: '👨‍👧', iceland: '🇮🇸', director: '🎬', scariest: '👻', novel: '📕',
+  singapore: '🇸🇬', startup: '🚀', salary: '💰', 'team lead': '🧑‍💼', apologize: '🙇', joke: '🃏', interest: '💹', season: '📺',
+  episode: '📺', 'taxi driver': '🚕🧑', 'sci-fi': '👽', acting: '🎭', spoilers: '🤐', credits: '📜', mind: '🧠',
 };
 
 const key = (s) => words(s).join(' ');

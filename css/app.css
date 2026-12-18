@@ -389,3 +389,9 @@ h2.sec { font-size: 17px; margin: 26px 0 10px; }
 .offline .bar { margin: 4px 0 0; }
 .offline .btn { margin-top: 6px; }
 .offline .link { margin: 6px 0 0; justify-self: start; }
+dialog.sheet { margin: auto auto 0; width: min(100%, 560px); max-width: 100%; border: 0; border-radius: var(--r) var(--r) 0 0; background: var(--paper); color: var(--ink); padding: 20px 20px calc(20px + env(safe-area-inset-bottom)); display: grid; gap: 10px; }
+dialog.sheet:not([open]) { display: none; }
+dialog.sheet::backdrop { background: rgba(10, 8, 30, .45); }
+dialog.sheet h3 { margin: 0; }
+dialog.sheet textarea { resize: vertical; font-size: 16px; font-weight: 500; }
+button.place-bar { width: 100%; text-align: left; font: inherit; color: inherit; }

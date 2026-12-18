@@ -57,6 +57,7 @@ const I = {
   grid: ic('<rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/>'),
   book: ic('<path d="M2 4h6a4 4 0 0 1 4 4v12a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v12a3 3 0 0 1 3-3h7z"/>'),
   pen: ic('<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>'),
+  flag: ic('<path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5" fill="currentColor" fill-opacity=".25"/>'),
 };
 const LOGO = `<svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FF9A3D"/><stop offset="1" stop-color="#E2456B"/></linearGradient></defs><rect width="64" height="64" rx="18" fill="url(#lg)"/><path d="M15 43a17 17 0 0 1 34 0z" fill="#fff"/><path d="M11 48h42" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M32 11v6M17 18l4 4M47 18l-4 4" stroke="#FFE3A3" stroke-width="4" stroke-linecap="round"/></svg>`;
 const BIG_SUN = `<svg viewBox="0 0 200 200" aria-hidden="true"><g class="rays" stroke="#FFB627" stroke-width="10" stroke-linecap="round">${[...Array(12)].map((_, i) => `<path d="M100 14v22" transform="rotate(${i * 30} 100 100)"/>`).join('')}</g><circle cx="100" cy="100" r="48" fill="url(#sg)"/><defs><radialGradient id="sg"><stop offset="0" stop-color="#FFD36B"/><stop offset="1" stop-color="#FF7A3D"/></radialGradient></defs><path d="M80 104q20 22 40 0" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round"/><circle cx="84" cy="90" r="6" fill="#fff"/><circle cx="116" cy="90" r="6" fill="#fff"/></svg>`;
@@ -111,6 +112,29 @@ function offlineCard() {
   if (dl) return `<b>กำลังดาวน์โหลดเสียง ${dl.n.toLocaleString()} / ${dl.total.toLocaleString()}</b><div class="bar"><i style="width:${Math.max(2, (100 * dl.n) / dl.total)}%"></i></div><small class="muted">อยู่หน้านี้หรือไปเรียนต่อก็ได้ ระหว่างนี้ต่อเน็ตไว้</small>`;
   if (S.audioSaved >= total) return `<b>✓ เสียงพร้อมใช้ตอนไม่มีเน็ต</b><small class="muted">${total.toLocaleString()} คลิป ประมาณ ${mb} MB ในเครื่องนี้</small><button class="link" data-act="audio-del">ลบเสียงที่ดาวน์โหลดไว้</button>`;
   return `<b>${S.audioSaved ? `ยังไม่ได้ดาวน์โหลดอีก ${(total - S.audioSaved).toLocaleString()} คลิป` : 'ฟังเสียงผู้ชายได้แม้ไม่มีเน็ต'}</b><small class="muted">ดาวน์โหลดเสียงทั้งหมดเก็บไว้ในเครื่อง ประมาณ ${mb} MB ควรต่อ Wi-Fi</small><button class="btn wide" data-act="audio-save">${S.audioSaved ? 'ดาวน์โหลดส่วนที่เหลือ' : 'ดาวน์โหลดเสียง'}</button>`;
+}
+// Feedback: a note (plus where it was sent from) goes into Firestore; firestore.rules lets anyone add, nobody read.
+const FEEDBACK = 'https://firestore.googleapis.com/v1/projects/daily-english-th/databases/(default)/documents/feedback';
+let fbCtx = '';
+function openFeedback() {
+  const s = run && step();
+  fbCtx = run ? `${run.kind} ${run.id || run.cat?.id || run.story?.id || ''} ข้อ ${run.pos + 1}/${run.total} [${s?.t}] ${s?.en || s?.q || s?.word || s?.title || s?.words?.map((w) => w[0]).join(', ') || ''}` : location.hash || '#/';
+  fbCtx = fbCtx.replace(/\s+/g, ' ').slice(0, 500);
+  document.getElementById('fb-ctx').textContent = `แนบไปด้วย: ${fbCtx}`;
+  document.getElementById('feedback').showModal();
+}
+async function sendFeedback(btn) {
+  const box = document.getElementById('fb-text'), text = box.value.trim();
+  if (!text) return box.focus();
+  const f = (v) => ({ stringValue: v });
+  btn.disabled = true;
+  try {
+    const r = await fetch(FEEDBACK, { method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ fields: { text: f(text.slice(0, 2000)), ctx: f(fbCtx), at: f(new Date().toISOString()), ua: f(navigator.userAgent.slice(0, 300)) } }) });
+    if (!r.ok) throw r.status;
+    box.value = ''; document.getElementById('feedback').close(); toast('ส่งแล้ว ขอบคุณมาก 🙏');
+  } catch { toast('ส่งไม่ได้ ลองใหม่ตอนมีเน็ตนะ (ข้อความยังอยู่)'); }
+  btn.disabled = false;
 }
 const paintOffline = () => { const el = document.getElementById('offline'); if (el) el.innerHTML = offlineCard(); };
 async function saveAudio() {
@@ -404,7 +428,7 @@ function home() {
     <div class="kicker">${S.place ? `ระดับ ${S.place.level} · ` : ''}หน่วย ${UNITS.indexOf(nu) + 1} · บทที่ ${nu.lessons.findIndex((l) => l.id === nx.id) + 1}/${nu.lessons.length} · ${nu.level}</div>
     <h3>${esc(nx.title)}</h3><p>${esc(nx.th)}</p>
     <span class="btn">${Object.keys(S.done).length ? 'เรียนบทต่อไป' : 'เริ่มบทเรียนแรก'} ${I.play}</span>
-  </a>` : `<div class="card next"><div class="kicker">${S.place?.start > UNITS.length ? `ระดับ ${S.place.level} · เกินเนื้อหาคอร์สนี้แล้ว` : 'เรียนครบทุกบทแล้ว'}</div><h3>จบคอร์ส A0 → B2 แล้ว 🎉</h3><p>ต่อจากนี้ทบทวนทุกวันให้คำศัพท์ไม่หาย อ่านเรื่องจากไบเบิล และดูหนังหรือซีรีส์ ลองปิดซับดูทีละฉาก</p></div>`}
+  </a>` : `<div class="card next"><div class="kicker">${S.place?.start > UNITS.length ? `ระดับ ${S.place.level} · เกินเนื้อหาคอร์สนี้แล้ว` : 'เรียนครบทุกบทแล้ว'}</div><h3>จบคอร์ส A0 → C1 แล้ว 🎉</h3><p>ต่อจากนี้ทบทวนทุกวันให้คำศัพท์ไม่หาย อ่านเรื่องจากไบเบิล และดูหนังหรือซีรีส์ ลองปิดซับดูทีละฉาก</p></div>`}
   <a class="card rev" href="#/review">
     <div class="rev-ic">${I.review}</div>
     <div><h3>ทบทวนความจำ</h3><p>${d ? `${d} รายการถึงรอบทบทวนวันนี้` : deck ? 'ยังไม่ถึงรอบ แต่ฝึกเพิ่มได้เสมอ' : 'เรียนบทแรกแล้วคำศัพท์จะมาอยู่ที่นี่'}</p></div>
@@ -426,7 +450,7 @@ function home() {
 
 function path() {
   return `
-  <header class="page-h"><h1>เส้นทางสู่การพูดได้</h1><p>14 เดือน · 28 หน่วย · A0 → B2 · ม.ค. 2027 – ก.พ. 2028</p></header>
+  <header class="page-h"><h1>เส้นทางสู่การพูดได้</h1><p>16 เดือน · 32 หน่วย · A0 → C1 · ม.ค. 2027 – เม.ย. 2028</p></header>
   <a class="card place-bar" href="#/test">${S.place
     ? `<span class="lv-badge">${S.place.level}</span><div><b>ระดับของคุณ: ${S.place.level}</b><small>${esc(unitName(S.place.start))} · แตะเพื่อดูผลหรือวัดใหม่</small></div>`
     : `<span class="lv-badge">?</span><div><b>ไม่แน่ใจว่าควรเริ่มตรงไหน?</b><small>วัดระดับก่อน แล้วข้ามหน่วยที่รู้แล้วได้เลย</small></div>`}</a>
@@ -486,7 +510,7 @@ function testPage() {
   <header class="page-h"><h1>วัดระดับภาษาอังกฤษ</h1><p>รู้ว่าควรเริ่มหน่วยไหน และห่างจากเป้าหมาย "ดูหนังรู้เรื่อง" แค่ไหน</p></header>
   <div class="card">
     <ul class="ticks">
-      <li>เริ่มจากง่ายที่สุด ถ้าทำได้ดีจะยากขึ้นทีละระดับ A0 → B2</li>
+      <li>เริ่มจากง่ายที่สุด ถ้าทำได้ดีจะยากขึ้นทีละระดับ A0 → C1</li>
       <li>ไม่ต้องเดา ไม่รู้ให้กด <b>"ไม่รู้"</b> ผลจะแม่นกว่า</li>
       <li>มีข้อฟังแล้วแปล ระดับสูงพูดเร็วแบบในหนัง เปิดเสียงด้วยนะ</li>
       <li>ใช้เวลา 3–15 นาที แล้วแต่ระดับ ทำซ้ำได้เสมอ</li>
@@ -599,6 +623,8 @@ function me() {
   <h2 class="sec">ใช้ตอนไม่มีเน็ต</h2>
   <div class="card offline" id="offline">${offlineCard()}</div>
   ${SR ? '' : '<p class="muted small">เบราว์เซอร์นี้ไม่รองรับการตรวจเสียงพูด แนะนำ Chrome หรือ Safari (ยังฝึกพูดแบบตรวจเองได้)</p>'}
+  <h2 class="sec">ส่งความเห็น</h2>
+  <button class="card place-bar" data-act="fb"><span class="lv-badge">${I.flag}</span><div><b>บอกเราได้เลย</b><small>เจอเฉลยผิด เสียงแปลก ๆ หรืออยากให้มีอะไรเพิ่ม · ระหว่างเรียนกดธง ⚑ มุมขวาบนได้ด้วย</small></div></button>
   <h2 class="sec">สำรองข้อมูล</h2>
   <div class="row-btns"><button class="btn ghost" data-act="export">ส่งออกไฟล์</button><button class="btn ghost" data-act="import">นำเข้าไฟล์</button></div>
   <input type="file" id="imp" accept="application/json" hidden>
@@ -702,7 +728,7 @@ function runView() {
   const anim = shownStep !== s ? 'anim' : '';
   shownStep = s; // animate only when the step changes, not on every tap
   return `<div class="run">
-    <div class="run-top"><button class="icon" data-act="quit" aria-label="ออก">${I.x}</button><div class="bar"><i style="width:${pct}%"></i></div></div>
+    <div class="run-top"><button class="icon" data-act="quit" aria-label="ออก">${I.x}</button><div class="bar"><i style="width:${pct}%"></i></div><button class="icon" data-act="fb" aria-label="แจ้งปัญหาข้อนี้">${I.flag}</button></div>
     <main class="stage ${anim}">${VIEW[s.t](s)}</main>
     <footer class="foot ${run.fb ? (run.fb.ok ? 'ok' : 'bad') : ''}">${footer(s)}</footer>
   </div>`;
@@ -784,6 +810,9 @@ const ACT = {
   theme: (v) => { S.theme = v; save(); applyTheme(); render(); },
   rate: (v) => { S.rate = +v; save(); render(); say('This is my reading speed.'); },
   'audio-save': () => saveAudio(),
+  fb: () => openFeedback(),
+  'fb-close': () => document.getElementById('feedback').close(),
+  'fb-send': (v, el) => sendFeedback(el),
   'audio-del': async () => {
     if (!confirm('ลบเสียงที่ดาวน์โหลดไว้? ดาวน์โหลดใหม่ได้ทุกเมื่อ')) return;
     await caches.delete(AUDIO); S.audioSaved = 0; save(); paintOffline(); toast('ลบเสียงออฟไลน์แล้ว');
@@ -822,7 +851,7 @@ document.addEventListener('change', async (e) => {
   } catch { toast('ไฟล์นี้ไม่ใช่ไฟล์สำรองของ Daily English'); }
 });
 document.addEventListener('keydown', (e) => {
-  if (!run || e.metaKey || e.ctrlKey || (e.target.tagName === 'INPUT' && e.key !== 'Enter')) return;
+  if (!run || e.metaKey || e.ctrlKey || document.getElementById('feedback').open || (e.target.tagName === 'INPUT' && e.key !== 'Enter')) return;
   if (e.key === 'Enter') document.querySelector('.foot .btn:not([disabled]):not(.ghost), .finish .btn')?.click();
   else if (/^[1-9]$/.test(e.key)) document.querySelectorAll('.opts .opt')[+e.key - 1]?.click();
 });
