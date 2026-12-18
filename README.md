@@ -29,7 +29,7 @@ No build step and no dependencies. Plain HTML/CSS/JS modules, served by any stat
 - **Day / night mode.** Follows the phone by default; switch on the Me page. Night mode is deep navy with off-white text (no pure black/white) and slightly dimmed photos.
 - **Vocabulary by category (คำศัพท์ tab).** 139 everyday things in 9 groups: around the house, kitchen, personal care, clothes, shoes & accessories, vehicles, devices, tools, office. Each word has a photo and Thai meaning; tap to hear it. *Practice this group* runs 8 words (least-known first) and adds them to the review deck.
 - **English from the Bible (ไบเบิล tab).** 40 well-known stories (20 Old Testament, 20 New Testament) retold as graded readers (A0–A2). Each story has 8–12 short lines with Thai under each one, *play the whole story* with the current line highlighted, a hide-Thai switch for self-testing, key words, one key verse quoted exactly from the World English Bible (public domain), and a teacher's tip. *Practice this story* builds exercises from the story itself: word cards, build a sentence, listen and pick, listen and translate, 3 comprehension questions, then say a line. English retellings and all Thai text are original.
-- **12-month path (A0 → B1, Jan–Dec 2027).** 24 units, 2 a month. Units 1–20 are written (80 lessons: A0, A1 and A2). The rest are on the map.
+- **12-month path (A0 → B1, Jan–Dec 2027).** 24 units, 2 a month. All 24 units are written (96 lessons, A0 → B1); the last lesson ends with telling your own short story.
 - **Local only.** Progress lives in `localStorage` on this device. Use *ฉัน → ส่งออกไฟล์* to back up.
 - **PWA.** Installable, works offline after the first visit.
 

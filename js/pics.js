@@ -103,6 +103,26 @@ export const PIC = {
   so: '⤵️', "That's why...": '🧩', 'because of': '⛓️', 'stuck in traffic': '🚗🚗🚗', overslept: '⏰😴', 'take a taxi': '🚖', flight: '🛩️', storm: '⛈️',
   before: '◀️', after: '⏭️🕐', if: '🌦️', 'brush my teeth': '🦷', 'get there': '🚶📍', 'call me': '📳', hurry: '🏎️', 'come back': '🪃',
   'What a day!': '😵', alarm: '🚨', 'go off': '⏰💥', ran: '🏃‍♀️', 'late for': '😰', almost: '🥈', 'next time': '👋🔜', charge: '🔌⚡',
+  // u21
+  "How's it going?": '👋😃', 'How have you been?': '👋🗓️', 'Pretty good.': '😊👍', "What's up?": '🆙', 'Not much.': '🤷‍♀️', 'Long time no see.': '⏳👀', "I don't think we've met.": '🤝🆕', colleague: '👩‍💼👨‍💼',
+  "That's great!": '🌟👏', 'Oh, I see.': '😯💡', "That's too bad.": '😞', 'No way!': '😳', 'Good for you!': '🥂', 'How did it go?': '🏁❓', 'What was it like?': '📸❓', 'by the way': '👉💬',
+  "isn't it?": '🏷️❓', "aren't you?": '🏷️🫵', "don't you?": '🏷️👉', weather: '🌥️', 'these days': '📅🔄', 'work on': '🧑‍💻', 'Any plans for the weekend?': '🏕️❓', 'in a meeting': '🗣️📊',
+  "I'd better get going.": '🚶‍♂️⌚', 'It was nice talking to you.': '💬😊', 'Catch you later.': '🤙👋', anyway: '👌➡️', 'so far': '⏱️📍', 'coffee machine': '☕⚙️', grab: '🏃☕', 'Have a good one!': '🌻👋',
+  // u22
+  'check in': '✅🧳', 'boarding pass': '🎫✈️', gate: '🚪✈️', 'aisle seat': '💺🚶', 'window seat': '💺🪟', 'carry-on': '🎒✈️', delayed: '✈️⏳', 'Could I...?': '🙋❔',
+  reservation: '🏨📝', 'front desk': '🛎️', 'check out': '🔑↩️', 'late check-out': '🔑⏰', included: '🧾✅', 'Would you mind...?': '🙏💬', 'Is it possible to...?': '✅❔', 'a table for two': '🍽️✌️',
+  'How do I get to...?': '🗺️❓', 'go straight': '🚶⬆️', 'turn left': '🚗⬅️', 'turn right': '🚗➡️', 'on your right': '🏪👉', 'across from': '🏠🛣️🏠', corner: '🛣️↪️', 'traffic light': '🚥',
+  'baggage claim': '🧳🔄', 'lost luggage': '🧳🔍', "There's a problem with...": '❗🛏️', "isn't working": '⚙️❌', "I'm sorry to hear that.": '😔🤲', describe: '🗣️📝', 'contact number': '📇', deliver: '🚚📦',
+  // u23
+  'In my opinion,': '🙋‍♂️💬', "I'm not sure, but...": '😕💭', 'I think so.': '💭👍', "I don't think so.": '💭👎', 'What do you think?': '🫵💭', 'I feel like...': '💗💭', option: '🅰️🅱️', design: '🖌️',
+  'I agree.': '🙆‍♂️✅', 'agree with': '🤝✅', 'I disagree.': '👎💬', "That's a good point.": '☝️💡', 'I see what you mean.': '👀💡', 'Exactly!': '🎯💯', "I'm not sure about that.": '🤔❔', 'Fair enough.': '⚖️👌',
+  'How about...?': '💡❓', "Why don't we...?": '👥💡', 'Shall we...?': '👫❓', suggest: '🗣️💡', postpone: '🗓️⏸️', launch: '📲🚀', budget: '💰📋', customer: '🧑🛒',
+  'Could you repeat that?': '🔁🙏', 'What do you mean by...?': '🧐❓', 'Sorry to interrupt, but...': '✋💬', 'Go ahead.': '🟢🗣️', 'So you mean...?': '🔄💭', decide: '🗳️', manager: '👩‍💼', "Let's go with...": '👉✅',
+  // u24
+  while: '🔄⏱️', saw: '👁️⬅️', heard: '👂⬅️', fell: '⬇️💥', rang: '☎️🔔', dropped: '📱⬇️', broke: '📱💥', noise: '🔉',
+  'used to': '🔙🔁', "didn't use to": '🔙🚫', 'Did you use to...?': '🔙❓', 'not anymore': '🙅🔁', 'when I was a kid': '🧒🔙', 'grew up': '🌱🌳', hometown: '🏘️❤️', still: '🔁✅',
+  'One day,': '1️⃣📅', suddenly: '⚡😮', 'At first,': '▶️🕐', 'In the end,': '📖🔚', 'Then what happened?': '➡️❓', "You're kidding!": '😜', "That's crazy!": '🤪', 'Seriously?': '🫢',
+  'Guess what?': '🤭', 'get lost': '🗺️😵', stranger: '🕴️', scared: '😨', kind: '🤲❤️', lucky: '🍀✨', 'Long story short,': '📖✂️', "I'll never forget...": '🧠💖',
 };
 
 // Words with a real photo in img/w/ (Pixabay, free to use, see docs/photo-credits.md).
@@ -135,6 +155,13 @@ const EXTRA = {
   black: '⚫', curry: '🍛', pork: '🐖', 'orange juice': '🧃', 'mango sticky rice': '🥭', vegetarian: '🥗', everest: '🏔️', clouds: '☁️',
   sushi: '🍣', osaka: '🏯', korean: '🇰🇷', passport: '🪪', gift: '🎁', angry: '😠', died: '🔋❌', 'park here': '🅿️',
   joking: '😜', 'tom yum': '🍤', spicy: '🌶️', friday: '5️⃣', iced: '🧋', 'say so': '🤷‍♂️',
+  // u21–u24 sentences
+  suitcase: '🧳', luggage: '🧳', plane: '✈️', photo: '📸', picture: '🖼️', interview: '🎙️', presentation: '📊', promotion: '📈',
+  actor: '🎭', password: '🔑', marketing: '📣', midnight: '🕛', london: '🇬🇧', 'good luck': '🍀', slow: '🐌', tag: '🏷️',
+  red: '🔴', send: '📤', someone: '🧍', far: '🛣️', friendly: '😊', 'working on': '🧑‍💻', 'on your left': '👈🏪', 'reservation under': '🏨📝📛',
+  problem: '❗', tokyo: '🗼', crash: '💥', walking: '👣', watching: '👀', reading: '📖', washing: '🧼', listening: '👂',
+  cartoon: '📺', kid: '🧒', hair: '💇', shy: '🙈', street: '🛣️', pizza: '🍕', cinema: '🎦', thursday: '4️⃣',
+  'old man': '👴', hate: '😤', traveling: '🧳', question: '❓',
 };
 
 const key = (s) => words(s).join(' ');
@@ -145,6 +172,7 @@ const QUIET = new Set(['in', 'on', 'at', 'do']);
 
 // drinks → drink, goes → go, studies → study, has → have; worked → work, lived → live, studied → study, stopped → stop
 const base = (w) => (w === 'has' ? 'have' : w === 'saw' ? 'see' // the past of see, not the tool
+  : KNOWN.has(w) ? w // a known word stays itself: "used" (used to) must not become "us"
   : w.length > 3 && [w.replace(/ies$/, 'y'), w.replace(/es$/, ''), w.replace(/s$/, ''),
     w.replace(/ied$/, 'y'), w.replace(/ed$/, ''), w.replace(/ed$/, 'e'), w.replace(/(.)\1ed$/, '$1')].find((b) => b !== w && KNOWN.has(b))) || w;
 

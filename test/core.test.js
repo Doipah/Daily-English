@@ -64,6 +64,7 @@ test('every word has its own picture; sentences become picture rows', () => {
   assert.equal(strip('She drinks tea.'), '👩 🥤 🍵');
   assert.equal(strip('I go home at six.'), '🙋 🚶🏠');
   assert.equal(strip('is this'), ''); // "is" must not turn into "I"
+  assert.ok(strip('I used to live in Bangkok.').includes(PIC['used to']), '"used" must not become "us"');
   const photos = ws.map(photo).filter(Boolean);
   assert.ok(photos.length > 70, 'most words have a real photo');
   for (const f of photos) assert.ok(existsSync(new URL('../' + f, import.meta.url)), `missing ${f}`);

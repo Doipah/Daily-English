@@ -375,8 +375,7 @@ function home() {
     <div class="kicker">${S.place ? `ระดับ ${S.place.level} · ` : ''}หน่วย ${UNITS.indexOf(nu) + 1} · บทที่ ${nu.lessons.findIndex((l) => l.id === nx.id) + 1}/${nu.lessons.length} · ${nu.level}</div>
     <h3>${esc(nx.title)}</h3><p>${esc(nx.th)}</p>
     <span class="btn">${Object.keys(S.done).length ? 'เรียนบทต่อไป' : 'เริ่มบทเรียนแรก'} ${I.play}</span>
-  </a>` : S.place?.start > 1 ? `<div class="card next"><div class="kicker">ระดับ ${S.place.level}</div><h3>${esc(unitName(S.place.start))}</h3><p>${UNITS[S.place.start - 1] ? 'บทของระดับคุณกำลังเตรียมเนื้อหา ' : ''}ระหว่างนี้ฝึกคำศัพท์ตามหมวด และทบทวนทุกวันเพื่อรักษาสตรีค</p></div>`
-    : `<div class="card next"><div class="kicker">เรียนครบแล้ว</div><h3>จบทุกบทที่มีตอนนี้!</h3><p>ระหว่างรอบทใหม่ ทบทวนทุกวันเพื่อรักษาสตรีค</p></div>`}
+  </a>` : `<div class="card next"><div class="kicker">${S.place?.start > UNITS.length ? `ระดับ ${S.place.level} · เกินเนื้อหาคอร์สนี้แล้ว` : 'เรียนครบทุกบทแล้ว'}</div><h3>จบคอร์ส A0 → B1 แล้ว 🎉</h3><p>ต่อจากนี้ทบทวนทุกวันให้คำศัพท์ไม่หาย อ่านเรื่องจากไบเบิล และดูหนังหรือซีรีส์ด้วยซับอังกฤษ</p></div>`}
   <a class="card rev" href="#/review">
     <div class="rev-ic">${I.review}</div>
     <div><h3>ทบทวนความจำ</h3><p>${d ? `${d} รายการถึงรอบทบทวนวันนี้` : deck ? 'ยังไม่ถึงรอบ แต่ฝึกเพิ่มได้เสมอ' : 'เรียนบทแรกแล้วคำศัพท์จะมาอยู่ที่นี่'}</p></div>
