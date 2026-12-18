@@ -1,0 +1,12 @@
+{
+  "hosting": {
+    "public": ".",
+    "ignore": [".git/**", ".firebase/**", "firebase.json", ".firebaserc", "**/.*", "**/node_modules/**", "docs/**", "test/**", "package.json", "README.md"],
+    "headers": [
+      {
+        "source": "**/*.@(html|js|css|webmanifest)",
+        "headers": [{ "key": "Cache-Control", "value": "no-cache" }]
+      }
+    ]
+  }
+}

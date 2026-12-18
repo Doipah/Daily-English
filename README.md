@@ -28,7 +28,13 @@ No build step and no dependencies. Plain HTML/CSS/JS modules, served by any stat
 
 ## Use it on your phone
 
-Microphone checks and "Add to Home Screen" need **HTTPS** (or `localhost`). Host the folder on any static HTTPS host (e.g. GitHub Pages: Settings → Pages → deploy from `main`, root), then open it on the phone and choose *Add to Home Screen*.
+Live: **https://daily-english-th.web.app** (Firebase Hosting). Open it on the phone and choose *Add to Home Screen*.
+
+```bash
+npm run deploy   # firebase deploy --only hosting (project: daily-english-th)
+```
+
+Microphone checks and "Add to Home Screen" need HTTPS (or `localhost`), which Firebase Hosting provides.
 
 ## Add lessons
 
