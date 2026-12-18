@@ -93,3 +93,31 @@ test('vocabulary categories: unique words, Thai meaning, a photo for each', asyn
     }
   }
 });
+
+test('placement test: questions are well-formed and point at real units', async () => {
+  const { BANDS, BEYOND } = await import('../js/placement.js');
+  const { UNITS } = await import('../js/course.js');
+  const levels = ['A0', 'A1', 'A2', 'B1', 'B2'];
+  assert.deepEqual(BANDS.map((b) => b.id), levels);
+  for (const b of BANDS) for (const q of b.qs) {
+    assert.equal(q.opts.length, 4, q.q);
+    assert.equal(new Set(q.opts).size, 4, `duplicate option: ${q.q}`);
+    if (q.u === BEYOND) assert.equal(b.id, 'B2');
+    else assert.equal(UNITS[q.u - 1].level, b.id, `${q.q}: unit ${q.u} is not ${b.id}`);
+  }
+});
+
+test('placement: first band not passed sets the level, its first miss sets the start', async () => {
+  const { place, BEYOND } = await import('../js/placement.js');
+  const ok = (band, us) => us.map((u) => ({ band, u, ok: true }));
+  const no = (band, us) => us.map((u) => ({ band, u, ok: false }));
+  // total beginner: misses unit 2 and 4 in A0
+  assert.deepEqual(place([...ok(0, [1, 3, 3]), ...no(0, [4, 2, 2])]).start, 2);
+  // passes A0 (one slip is fine), fails A1 (5/8) at units 7, 9 and 11
+  const r = place([...ok(0, [1, 2, 2, 3, 3]), ...no(0, [4]), ...ok(1, [5, 6, 8, 10, 12]), ...no(1, [11, 7, 9])]);
+  assert.equal(r.level, 'A1'); assert.equal(r.start, 7);
+  assert.deepEqual(r.score.map((s) => s.id), ['A0', 'A1']);
+  // passes everything
+  const all = place([0, 1, 2, 3, 4].flatMap((b) => ok(b, [1, 2, 3, 4])));
+  assert.equal(all.level, 'B2'); assert.equal(all.start, BEYOND);
+});

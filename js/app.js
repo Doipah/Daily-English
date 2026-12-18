@@ -1,5 +1,6 @@
 import { UNITS, LEVELS, LESSONS, TARGET } from './course.js';
 import { CATS } from './vocab.js';
+import { BANDS, LEVEL_INFO, BEYOND, PASS, place } from './placement.js';
 import {
   dayKey, addDays, daysBetween, streak, bestStreak, addXp,
   grade, newCard, dueKeys, sameSentence, speechScore, shuffle,
@@ -8,18 +9,29 @@ import { PIC, strip, photo } from './pics.js';
 
 // ── State (localStorage, single user) ─────────────────────────────
 const KEY = 'daily-english:v1';
-const DEFAULTS = { goal: 20, rate: 0.9, xp: 0, days: {}, done: {}, srs: {} };
+const DEFAULTS = { goal: 20, rate: 0.9, theme: 'auto', xp: 0, days: {}, done: {}, srs: {} };
 const load = () => {
   try { return { ...DEFAULTS, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch { return { ...DEFAULTS }; }
 };
 let S = load();
 const save = () => localStorage.setItem(KEY, JSON.stringify(S));
+
+// Day / night: 'auto' follows the phone's setting.
+const DARK = matchMedia('(prefers-color-scheme: dark)');
+function applyTheme() {
+  const dark = S.theme === 'dark' || (S.theme !== 'light' && DARK.matches);
+  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  document.querySelector('meta[name="theme-color"]').content = dark ? '#15142a' : '#faf5ec';
+}
+DARK.addEventListener('change', applyTheme);
+applyTheme();
 navigator.storage?.persist?.();
 
 const today = () => dayKey();
 const xpToday = () => S.days[today()]?.xp || 0;
-const nextLesson = () => LESSONS.find((l) => !S.done[l.id]);
-const isOpen = (l) => !!S.done[l.id] || l.id === nextLesson()?.id;
+const skipped = (u) => UNITS.indexOf(u) + 1 < (S.place?.start || 1); // tested out by the placement test
+const nextLesson = () => LESSONS.find((l) => !S.done[l.id] && !skipped(l.unit));
+const isOpen = (l) => !!S.done[l.id] || skipped(l.unit) || l.id === nextLesson()?.id;
 const due = () => dueKeys(S.srs, today());
 
 // ── Helpers ───────────────────────────────────────────────────────
@@ -159,6 +171,29 @@ function startCat(cat) {
   resetStep();
 }
 
+// Placement test: band by band, no feedback, stops at the first band not passed.
+const QS_ALL = BANDS.reduce((a, b) => a + b.qs.length, 0);
+function startTest() {
+  run = { kind: 'test', queue: BANDS[0].qs.map(prep), pos: 0, band: 0, ans: [], total: QS_ALL, good: 0, miss: 0 };
+  resetStep();
+}
+function answerTest(ok) {
+  run.ans.push({ band: run.band, u: step().u, ok });
+  run.good++; run.pos++; resetStep();
+  if (run.pos < run.queue.length) return render();
+  const mine = run.ans.filter((a) => a.band === run.band);
+  if (mine.filter((a) => a.ok).length / mine.length >= PASS && run.band < BANDS.length - 1) {
+    run.band++;
+    run.queue.push(...BANDS[run.band].qs.map(prep));
+    return render();
+  }
+  S.place = { ...place(run.ans), at: today() };
+  save();
+  run.result = { test: S.place };
+  chime(true);
+  render();
+}
+
 function startReview() {
   const d = due();
   const rest = Object.keys(S.srs).filter((k) => !d.includes(k)).sort((a, b) => S.srs[a].box - S.srs[b].box);
@@ -173,6 +208,7 @@ function check() {
   const ok = s.t === 'build' ? sameSentence(run.pick.map((i) => s.tokens[i]).join(' '), s.en)
     : s.t === 'type' ? [s.en, ...(s.alt || [])].some((a) => sameSentence(run.typed, a))
     : run.chosen === s.opts[0];
+  if (run.kind === 'test') return answerTest(ok);
   const answer = s.opts ? s.opts[0] : s.en;
   const why = s.why || (s.th ? `${s.en} = ${s.th}` : '');
   run.fb = { ok, answer, why, title: ok ? pick(PRAISE) : 'ยังไม่ถูก ไม่เป็นไรนะ' };
@@ -285,12 +321,19 @@ function home() {
     </div>
     <div class="week">${week}</div>
   </section>
+  ${S.place ? '' : `
+  <a class="card place-cta" href="#/test">
+    <div class="kicker">ยังไม่รู้ว่าควรเริ่มตรงไหน?</div>
+    <h3>วัดระดับภาษาอังกฤษ</h3><p>3–15 นาที · มีข้อฟังแล้วแปล · บอกว่าควรเริ่มหน่วยไหน</p>
+    <span class="btn ghost">เริ่มวัดระดับ ${I.play}</span>
+  </a>`}
   ${nx ? `
   <a class="card next" href="#/lesson/${nx.id}">
-    <div class="kicker">หน่วย ${UNITS.indexOf(nu) + 1} · บทที่ ${nu.lessons.findIndex((l) => l.id === nx.id) + 1}/${nu.lessons.length} · ${nu.level}</div>
+    <div class="kicker">${S.place ? `ระดับ ${S.place.level} · ` : ''}หน่วย ${UNITS.indexOf(nu) + 1} · บทที่ ${nu.lessons.findIndex((l) => l.id === nx.id) + 1}/${nu.lessons.length} · ${nu.level}</div>
     <h3>${esc(nx.title)}</h3><p>${esc(nx.th)}</p>
     <span class="btn">${Object.keys(S.done).length ? 'เรียนบทต่อไป' : 'เริ่มบทเรียนแรก'} ${I.play}</span>
-  </a>` : `<div class="card next"><div class="kicker">เรียนครบแล้ว</div><h3>จบทุกบทที่มีตอนนี้!</h3><p>ระหว่างรอบทใหม่ ทบทวนทุกวันเพื่อรักษาสตรีค</p></div>`}
+  </a>` : S.place?.start > 1 ? `<div class="card next"><div class="kicker">ระดับ ${S.place.level}</div><h3>${esc(unitName(S.place.start))}</h3><p>${UNITS[S.place.start - 1] ? 'บทของระดับคุณกำลังเตรียมเนื้อหา ' : ''}ระหว่างนี้ฝึกคำศัพท์ตามหมวด และทบทวนทุกวันเพื่อรักษาสตรีค</p></div>`
+    : `<div class="card next"><div class="kicker">เรียนครบแล้ว</div><h3>จบทุกบทที่มีตอนนี้!</h3><p>ระหว่างรอบทใหม่ ทบทวนทุกวันเพื่อรักษาสตรีค</p></div>`}
   <a class="card rev" href="#/review">
     <div class="rev-ic">${I.review}</div>
     <div><h3>ทบทวนความจำ</h3><p>${d ? `${d} รายการถึงรอบทบทวนวันนี้` : deck ? 'ยังไม่ถึงรอบ แต่ฝึกเพิ่มได้เสมอ' : 'เรียนบทแรกแล้วคำศัพท์จะมาอยู่ที่นี่'}</p></div>
@@ -302,7 +345,7 @@ function home() {
   </div>
   <div class="card target">
     <div class="target-row">
-      <div><div class="kicker">เป้าหมายใหญ่</div><h3>พูดภาษาอังกฤษได้<br>ภายในสิ้นปี 2027</h3></div>
+      <div><div class="kicker">เป้าหมายใหญ่</div><h3>ฟังออก แปลได้ พูดสื่อสารได้<br>ภายในสิ้นปี 2027</h3></div>
       <div class="cd"><b>${daysBetween(t, TARGET)}</b><small>วันที่เหลือ</small></div>
     </div>
     <div class="bar"><i style="width:${Math.max(prog, 2)}%"></i></div>
@@ -313,6 +356,9 @@ function home() {
 function path() {
   return `
   <header class="page-h"><h1>เส้นทางสู่การพูดได้</h1><p>12 เดือน · 24 หน่วย · A0 → B1 · ม.ค. – ธ.ค. 2027</p></header>
+  <a class="card place-bar" href="#/test">${S.place
+    ? `<span class="lv-badge">${S.place.level}</span><div><b>ระดับของคุณ: ${S.place.level}</b><small>${esc(unitName(S.place.start))} · แตะเพื่อดูผลหรือวัดใหม่</small></div>`
+    : `<span class="lv-badge">?</span><div><b>ไม่แน่ใจว่าควรเริ่มตรงไหน?</b><small>วัดระดับก่อน แล้วข้ามหน่วยที่รู้แล้วได้เลย</small></div>`}</a>
   ${LEVELS.map((lv) => `
   <section class="level">
     <div class="lv-h"><span class="lv-badge">${lv.id}</span><div><b>${lv.name}</b><small>${lv.th} · ${lv.months}</small></div></div>
@@ -322,18 +368,19 @@ function path() {
 
 function unitCard(u) {
   const n = UNITS.indexOf(u) + 1, ls = u.lessons || [], done = ls.filter((l) => S.done[l.id]).length;
-  const state = !ls.length ? 'soon' : done === ls.length ? 'complete' : ls.some(isOpen) ? 'active' : 'locked';
+  const state = !ls.length ? (skipped(u) ? 'active' : 'soon') : done === ls.length ? 'complete' : ls.some(isOpen) ? 'active' : 'locked';
   return `
   <article class="unit ${state}">
     <div class="u-h"><span class="u-n">${state === 'complete' ? I.check : n}</span>
       <div><small>หน่วย ${n} · ${u.month}${ls.length ? ` · ${done}/${ls.length} บท` : ''}</small><h3>${esc(u.title)}</h3><p>${esc(u.th)}</p></div></div>
     <p class="u-goal">${esc(u.goal)}</p>
-    ${ls.length ? `<ol class="trail">${ls.map(stone).join('')}</ol>` : '<div class="soon-tag">กำลังเตรียมเนื้อหา</div>'}
+    ${skipped(u) && state !== 'complete' ? '<div class="soon-tag pass">ผ่านจากแบบทดสอบ · เปิดเรียนทบทวนได้</div>' : ''}
+    ${ls.length ? `<ol class="trail">${ls.map(stone).join('')}</ol>` : skipped(u) ? '' : '<div class="soon-tag">กำลังเตรียมเนื้อหา</div>'}
   </article>`;
 }
 
 function stone(l) {
-  const st = S.done[l.id] ? 'done' : isOpen(l) ? 'current' : 'locked';
+  const st = S.done[l.id] ? 'done' : l.id === nextLesson()?.id ? 'current' : isOpen(l) ? 'open' : 'locked';
   const attr = st === 'locked' ? 'data-act="locked" role="link" aria-disabled="true"' : `href="#/lesson/${l.id}"`;
   return `<li><a class="stone ${st}" ${attr}><span class="dot">${st === 'done' ? I.check : st === 'locked' ? I.lock : I.play}</span>
     <div><b>${esc(l.title)}</b><small>${esc(l.th)}</small></div>${st === 'current' ? '<em>เริ่ม</em>' : ''}</a></li>`;
@@ -357,6 +404,34 @@ function reviewPage() {
     return `<li><button class="sp sm" data-act="say" data-v="${esc(c.en)}" aria-label="ฟัง">${I.speaker}</button>${c.kind === 'w' ? art(c.en, 'art sm') : ''}<div><b>${esc(c.en)}</b><small>${esc(c.th)}</small></div>
       <span class="str" title="ความแม่น">${[1, 2, 3, 4].map((i) => `<i class="${i <= lv ? 'on' : ''}"></i>`).join('')}</span></li>`;
   }).join('')}</ul>` : ''}`;
+}
+
+const unitName = (n) => UNITS[n - 1] ? `หน่วย ${n}: ${UNITS[n - 1].title}` : 'ผ่านทุกหน่วยในเส้นทางแล้ว';
+const ladder = (lv) => `<ol class="ladder">${Object.entries(LEVEL_INFO).map(([id, x]) => `<li class="${id === lv ? 'on' : ''}"><span class="lv-badge">${id}</span><div><b>${esc(x.movie)}</b>${id === lv ? '<small>ตอนนี้คุณอยู่ตรงนี้</small>' : ''}</div></li>`).join('')}</ol>`;
+
+function testPage() {
+  const p = S.place;
+  return `
+  <header class="page-h"><h1>วัดระดับภาษาอังกฤษ</h1><p>รู้ว่าควรเริ่มหน่วยไหน และห่างจากเป้าหมาย "ดูหนังรู้เรื่อง" แค่ไหน</p></header>
+  <div class="card">
+    <ul class="ticks">
+      <li>เริ่มจากง่ายที่สุด ถ้าทำได้ดีจะยากขึ้นทีละระดับ A0 → B2</li>
+      <li>ไม่ต้องเดา ไม่รู้ให้กด <b>"ไม่รู้"</b> ผลจะแม่นกว่า</li>
+      <li>มีข้อฟังแล้วแปล ระดับสูงพูดเร็วแบบในหนัง เปิดเสียงด้วยนะ</li>
+      <li>ใช้เวลา 3–15 นาที แล้วแต่ระดับ ทำซ้ำได้เสมอ</li>
+    </ul>
+    <button class="btn wide" data-act="test-go">${p ? 'ทำแบบทดสอบอีกครั้ง' : 'เริ่มวัดระดับ'} ${I.play}</button>
+  </div>
+  ${p ? `<h2 class="sec">ผลครั้งล่าสุด (${p.at})</h2><div class="card">${placeCard(p)}</div>` : ''}`;
+}
+
+function placeCard(p) {
+  const info = LEVEL_INFO[p.level], u = UNITS[p.start - 1];
+  return `<div class="place-h"><span class="lv-big">${p.level}</span><div><b>${esc(info.name)}</b><p>${esc(info.can)}</p></div></div>
+    <p class="start">${p.start === BEYOND ? 'คุณผ่านทุกหน่วยในเส้นทางนี้แล้ว ต่อไปคือฝึกฟังจากหนังจริง' : `เริ่มเรียนที่ <b>${esc(unitName(p.start))}</b>`}
+    ${u && !u.lessons ? '<br><small class="muted">หน่วยนี้กำลังเตรียมเนื้อหา ระหว่างนี้ฝึกคำศัพท์และทบทวนบทก่อนหน้าได้</small>' : ''}</p>
+    <div class="scores">${p.score.map((s) => `<span class="${s.ok / s.n >= PASS ? 'pass' : ''}">${s.id} ${s.ok}/${s.n}</span>`).join('')}</div>
+    <h3 class="sec sm">เป้าหมายดูหนังของคุณ</h3>${ladder(p.level)}`;
 }
 
 function wordsPage() {
@@ -396,10 +471,15 @@ function me() {
   return `
   <header class="page-h"><h1>ความคืบหน้าของฉัน</h1><p>ทุกอย่างเก็บในเครื่องนี้เท่านั้น</p></header>
   <div class="tiles">${tiles.map(([v, l]) => `<div class="tile"><b>${v}</b><small>${l}</small></div>`).join('')}</div>
+  <h2 class="sec">ระดับของฉัน</h2>
+  ${S.place ? `<div class="card">${placeCard(S.place)}<a class="btn ghost wide" href="#/test">วัดระดับใหม่</a></div>`
+    : '<a class="card place-bar" href="#/test"><span class="lv-badge">?</span><div><b>ยังไม่ได้วัดระดับ</b><small>3–15 นาที · แตะเพื่อเริ่ม</small></div></a>'}
   <h2 class="sec">16 สัปดาห์ล่าสุด</h2>
   <div class="card"><div class="heat">${heat}</div><div class="legend"><span>น้อย</span><i></i><i class="l1"></i><i class="l2"></i><i class="l3"></i><span>มาก</span></div></div>
   <h2 class="sec">เป้าหมายรายวัน</h2>
   <div class="seg four">${goals.map(([v, n, m]) => `<button class="${S.goal === v ? 'on' : ''}" data-act="goal" data-v="${v}"><b>${v} XP</b><span>${n}</span><small>${m}</small></button>`).join('')}</div>
+  <h2 class="sec">โหมดหน้าจอ</h2>
+  <div class="seg three">${[['auto', 'อัตโนมัติ', 'ตามมือถือ'], ['light', 'กลางวัน', 'พื้นสว่าง'], ['dark', 'กลางคืน', 'พื้นมืด ถนอมตา']].map(([v, n, m]) => `<button class="${S.theme === v ? 'on' : ''}" data-act="theme" data-v="${v}"><b>${n}</b><small>${m}</small></button>`).join('')}</div>
   <h2 class="sec">ความเร็วเสียงอ่าน</h2>
   <div class="seg three">${rates.map(([v, n]) => `<button class="${S.rate === v ? 'on' : ''}" data-act="rate" data-v="${v}"><b>${n}</b></button>`).join('')}</div>
   ${SR ? '' : '<p class="muted small">เบราว์เซอร์นี้ไม่รองรับการตรวจเสียงพูด แนะนำ Chrome หรือ Safari (ยังฝึกพูดแบบตรวจเองได้)</p>'}
@@ -414,7 +494,7 @@ const opt = (s, o, i) => {
   const f = run.fb, cls = !f ? (run.chosen === o ? 'sel' : '') : o === s.opts[0] ? 'right' : run.chosen === o ? 'wrong' : '';
   return `<button class="opt ${cls}" data-act="opt" data-v="${i}" ${f ? 'disabled' : ''} ${s.word ? `aria-label="${esc(o)}"` : ''}><kbd>${i + 1}</kbd>${s.word ? art(o) : `<span>${esc(o)}</span>`}</button>`;
 };
-const spk = (en, cls = 'sp') => `<button class="${cls}" data-act="say" data-v="${esc(en)}" aria-label="ฟัง">${I.speaker}</button>`;
+const spk = (en, cls = 'sp', rate) => `<button class="${cls}" data-act="say" data-v="${esc(en)}" ${rate ? `data-r="${rate}"` : ''} aria-label="ฟัง">${I.speaker}</button>`;
 // Sentence-part colors, shared by the formula blocks and the colored examples.
 const ROLE = { S: 'ประธาน', V: 'กริยา', O: 'กรรม', A: 'คุณศัพท์', N: 'คำนาม', P: 'สถานที่', T: 'เวลา', B: 'be', M: 'ของใคร', X: 'ไม่', Q: 'คำถาม' };
 const TOK = { S: 'S', he: 'S', V: 'V', V1: 'V', 'V-s': 'V', O: 'O', Adjective: 'A', Adj: 'A', Noun: 'N', N: 'N', Place: 'P', Time: 'T', time: 'T', be: 'B', Be: 'B', am: 'B', my: 'M', not: 'X', 'Wh-': 'Q' };
@@ -435,8 +515,8 @@ const VIEW = {
     <p class="th">${nl(s.th)}</p>
     ${s.ex.some((x) => x[3]) ? '<p class="hint left">สีเดียวกัน = ส่วนเดียวกันของประโยค ดูว่าภาษาไทยกับอังกฤษเรียงต่างกันตรงไหน</p>' : ''}
     <ul class="ex">${s.ex.map(([en, th, er, tr]) => `<li>${spk(en)}<div><b class="en">${er ? colorEn(en, er) : esc(en)}</b><span>${tr ? colorTh(tr) : esc(th)}</span></div></li>`).join('')}</ul>`,
-  choice: (s) => `<div class="tag">${s.word || s.show ? 'จับคู่ภาพ' : 'เลือกคำตอบ'}</div><h2 class="q">${esc(s.q)}</h2>
-    ${s.word ? `<div class="word-big">${spk(s.word)}<b>${esc(s.word)}</b></div>` : s.sayFirst ? `<div class="play sm">${spk(s.say)}</div>` : ''}
+  choice: (s) => `<div class="tag">${s.tag || (s.word || s.show ? 'จับคู่ภาพ' : 'เลือกคำตอบ')}</div><h2 class="q">${esc(s.q)}</h2>
+    ${s.word ? `<div class="word-big">${spk(s.word)}<b>${esc(s.word)}</b></div>` : s.sayFirst ? `<div class="play ${s.tag ? '' : 'sm'}">${spk(s.say, s.tag ? 'big-sp' : 'sp', s.rate)}</div>` : ''}
     ${s.show ? `<div class="pic-big">${art(s.show)}</div>` : ''}
     <div class="opts ${s.word ? 'grid' : ''}">${s.o.map((o, i) => opt(s, o, i)).join('')}</div>`,
   listen: (s) => `<div class="tag">ฟังแล้วเลือก</div><h2>คุณได้ยินประโยคไหน?</h2>
@@ -477,11 +557,19 @@ function footer(s) {
     <button class="btn" data-act="next">ต่อไป</button>`;
   if (INFO.has(s.t)) return `<button class="btn" data-act="next">${s.t === 'cards' ? 'จำแล้ว ไปต่อ' : 'เข้าใจแล้ว'}</button>`;
   if (s.t === 'speak') return '<button class="btn ghost" data-act="skip">ตอนนี้พูดไม่สะดวก ข้ามไปก่อน</button>';
+  if (run.kind === 'test') return `<div class="row-btns"><button class="btn ghost" data-act="dunno">ไม่รู้</button><button class="btn" data-act="check" ${run.chosen != null ? '' : 'disabled'}>ตอบ</button></div>`;
   const ready = s.t === 'build' ? run.pick.length : s.t === 'type' ? run.typed.trim() : run.chosen != null;
   return `<button class="btn" data-act="check" ${ready ? '' : 'disabled'}>ตรวจคำตอบ</button>`;
 }
 
 function runView() {
+  if (run.result?.test) {
+    return `<div class="finish test-done">
+      <h1>ผลวัดระดับ</h1>
+      <div class="card">${placeCard(run.result.test)}</div>
+      <button class="btn" data-act="home">ไปที่เส้นทาง</button>
+    </div>`;
+  }
   if (run.result) {
     const { xp, acc, justMet, streak: st } = run.result, left = Math.max(0, S.goal - xpToday());
     return `<div class="finish">
@@ -508,12 +596,15 @@ function runView() {
 function render() {
   const [, page = '', arg, sub] = location.hash.split('/');
   const cat = page === 'words' && CATS.find((c) => c.id === arg);
-  const full = page === 'lesson' || (page === 'review' && arg === 'go') || (!!cat && sub === 'go');
+  const full = page === 'lesson' || (['review', 'test'].includes(page) && arg === 'go') || (!!cat && sub === 'go');
   document.body.classList.toggle('full', full);
   if (page === 'lesson') {
     const l = LESSONS.find((x) => x.id === arg);
     if (!l || !isOpen(l)) { toast('เรียนบทก่อนหน้าให้จบก่อนนะ'); location.replace('#/path'); return; }
     if (run?.id !== l.id) startLesson(l);
+    $app.innerHTML = runView();
+  } else if (page === 'test' && full) {
+    if (run?.kind !== 'test') startTest();
     $app.innerHTML = runView();
   } else if (cat && sub === 'go') {
     if (run?.kind !== 'cat' || run.cat !== cat) startCat(cat);
@@ -524,21 +615,21 @@ function render() {
     $app.innerHTML = runView();
   } else {
     run = null;
-    $app.innerHTML = cat ? catPage(cat) : ({ path, words: wordsPage, review: reviewPage, me }[page] || home)();
+    $app.innerHTML = cat ? catPage(cat) : ({ path, words: wordsPage, review: reviewPage, me, test: testPage }[page] || home)();
   }
   const n = due().length;
   document.getElementById('tabs').innerHTML = [['', I.home, 'วันนี้'], ['path', I.map, 'เส้นทาง'], ['words', I.grid, 'คำศัพท์'], ['review', I.review, 'ทบทวน', n], ['me', I.user, 'ฉัน']]
     .map(([p, icon, label, b]) => `<a href="#/${p}" class="${page === p ? 'on' : ''}">${icon}<span>${label}</span>${b ? `<i>${b}</i>` : ''}</a>`).join('');
   // auto-play the sentence once on listen steps
   const s = run && !run.result && step();
-  if (s && !run.fb && !run.spoken && (s.t === 'listen' || s.sayFirst)) { run.spoken = true; setTimeout(() => say(s.en || s.say), 300); }
+  if (s && !run.fb && !run.spoken && (s.t === 'listen' || s.sayFirst)) { run.spoken = true; setTimeout(() => say(s.en || s.say, s.rate), 300); }
   if (s?.t === 'type' && !run.fb) document.getElementById('typed')?.focus();
 }
 
 window.addEventListener('hashchange', () => { render(); scrollTo(0, 0); if (location.hash === '#/path') document.querySelector('.stone.current')?.scrollIntoView({ block: 'center' }); });
 
 const ACT = {
-  say: (v) => say(v),
+  say: (v, el) => say(v, el.dataset.r ? +el.dataset.r : undefined),
   slow: (v) => say(v, 0.6),
   opt: (v) => { run.chosen = step().o[+v]; render(); },
   tok: (v) => { run.pick.push(+v); render(); },
@@ -552,10 +643,12 @@ const ACT = {
   skip: () => { run.good++; next(); },
   quit: () => {
     if (!confirm('ออกจากบทเรียนนี้? ความคืบหน้าในบทนี้จะไม่ถูกบันทึก')) return;
-    const back = { cat: `#/words/${run.cat?.id}`, review: '#/review' }[run.kind] || '#/path';
+    const back = { cat: `#/words/${run.cat?.id}`, review: '#/review', test: '#/test' }[run.kind] || '#/path';
     run = null; location.hash = back;
   },
-  home: () => { const back = run?.kind === 'cat' ? `#/words/${run.cat.id}` : '#/'; run = null; location.hash = back; },
+  home: () => { const back = { cat: `#/words/${run?.cat?.id}`, test: '#/path' }[run?.kind] || '#/'; run = null; location.hash = back; },
+  'test-go': () => { run = null; location.hash = '#/test/go'; },
+  dunno: () => answerTest(false),
   'cat-go': (v) => { location.hash = `#/words/${v}/go`; },
   locked: () => toast('เรียนบทก่อนหน้าให้จบก่อนนะ'),
   'review-go': () => { location.hash = '#/review/go'; },
@@ -565,6 +658,7 @@ const ACT = {
     if (d && d.xp >= S.goal) d.met = true;
     save(); render();
   },
+  theme: (v) => { S.theme = v; save(); applyTheme(); render(); },
   rate: (v) => { S.rate = +v; save(); render(); say('This is my reading speed.'); },
   export: () => {
     const a = document.createElement('a');
@@ -576,7 +670,7 @@ const ACT = {
   reset: () => {
     if (!confirm('ล้างความคืบหน้าทั้งหมด? สตรีค XP และคลังทบทวนจะหายไปและกู้คืนไม่ได้ (ถ้าไม่ได้ส่งออกไฟล์ไว้)')) return;
     S = { ...DEFAULTS, days: {}, done: {}, srs: {} };
-    save(); render(); toast('ล้างข้อมูลแล้ว');
+    save(); applyTheme(); render(); toast('ล้างข้อมูลแล้ว');
   },
 };
 
@@ -596,7 +690,7 @@ document.addEventListener('change', async (e) => {
     const data = JSON.parse(await e.target.files[0].text());
     if (typeof data !== 'object' || !data.days || !data.done || !data.srs) throw new Error('bad file');
     S = { ...DEFAULTS, ...data };
-    save(); render(); toast('นำเข้าข้อมูลเรียบร้อย');
+    save(); applyTheme(); render(); toast('นำเข้าข้อมูลเรียบร้อย');
   } catch { toast('ไฟล์นี้ไม่ใช่ไฟล์สำรองของ Daily English'); }
 });
 document.addEventListener('keydown', (e) => {
