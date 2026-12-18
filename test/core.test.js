@@ -144,6 +144,10 @@ test('answers match with or without the apostrophe; can\'t = cannot, won\'t = wi
   assert.ok(sameSentence('I cant swim', "I can't swim."));
   assert.ok(sameSentence('I will not go', "I won't go."));
   assert.ok(sameSentence('im tired', "I'm tired."));
+  assert.ok(sameSentence('I have been to Japan', "I've been to Japan."));
+  assert.ok(sameSentence('ive been to Japan', "I've been to Japan."));
+  assert.ok(sameSentence('I will call you', "I'll call you."));
+  assert.ok(!sameSentence('I well call you', "I'll call you."));
   assert.ok(!sameSentence('I like it', "I don't like it."));
 });
 

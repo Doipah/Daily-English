@@ -71,13 +71,15 @@ export function words(s) {
     .replace(/n't\b/g, ' not')
     .replace(/'m\b/g, ' am')
     .replace(/'re\b/g, ' are')
+    .replace(/'ve\b/g, ' have')
+    .replace(/'ll\b/g, ' will') // no apostrophe-less form: ill / well / shell are real words
     .replace(/'s\b/g, ' is') // ponytail: treats possessive 's as "is"; fine for our sentences
     .replace(/[^a-z0-9' ]+/g, ' ')
     .split(/\s+/)
     .filter(Boolean)
     .map((w) => NUMS[w] || w);
 }
-const BARE = Object.fromEntries("don't doesn't didn't isn't aren't wasn't weren't can't won't couldn't shouldn't wouldn't haven't hasn't i'm that's what's".split(' ').map((w) => [w.replace("'", ''), w]));
+const BARE = Object.fromEntries("don't doesn't didn't isn't aren't wasn't weren't can't won't couldn't shouldn't wouldn't haven't hasn't i'm that's what's i've you've we've they've".split(' ').map((w) => [w.replace("'", ''), w]));
 const NUMS = Object.fromEntries('zero one two three four five six seven eight nine ten eleven twelve'.split(' ').map((w, i) => [String(i), w]));
 
 export const sameSentence = (a, b) => words(a).join(' ') === words(b).join(' ');

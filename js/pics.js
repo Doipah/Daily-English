@@ -63,6 +63,46 @@ export const PIC = {
   'Yes, I did.': '☑️', "No, I didn't.": '🙅‍♀️', enjoy: '😁', 'have fun': '🎊', 'get home': '🛖', lock: '🔐', 'turn off': '📴', pass: '🎓',
   'What did you do?': '🗒️', 'Where did you go?': '🌐', 'go out': '🕺', 'eat out': '🍣', 'go shopping': '🛍️', relax: '🧖', nothing: '🫙', concert: '🎶',
   wedding: '💒', cousin: '👬', 'That sounds fun!': '🎈', 'What about you?': '🫵❓', 'Not really.': '🤨', 'Oh no!': '😩', 'a lot': '📈', 'all weekend': '☔',
+  // u13
+  'be going to': '🛤️', tonight: '🌌', 'next week': '📅➡️', 'this weekend': '🎢', 'next year': '🎆', plan: '📐', 'save money': '🐷', learn: '📘',
+  will: '🫡', "I'll": '🙋‍♂️', "won't": '🚷', promise: '📜', later: '🕙', carry: '🛄', "Don't worry.": '☺️', 'Be right back.': '↪️',
+  'I think...': '😶‍🌫️', probably: '🔮', maybe: '🤞', win: '🎖️', soon: '🕐', 'in the future': '🚀', 'Be careful!': '⚠️', fall: '🍂',
+  "Let's...": '🤜🤛', 'Sounds good.': '🆒', 'pick you up': '🚙', 'See you then.': '🙋‍♀️', 'on Saturday': '6️⃣', 'book a table': '📒', invite: '💌', birthday: '🎂',
+  // u14
+  than: '⚖️', tall: '🦒', short: '🌱', fast: '🐆', young: '🐥', heavy: '🪨', long: '🐍', strong: '🦾',
+  'the most': '🔝', 'in the world': '🌍', popular: '📣', famous: '🤳', comfortable: '🧸', building: '🏤', mountain: '⛰️', river: '🌊',
+  better: '⬆️', 'the best': '👑', worse: '📉', 'the worst': '💀', 'as ... as': '♊', 'not as ... as': '🔻', 'the same': '🎎', different: '🔀',
+  'Which one...?': '👆', price: '💹', quality: '🏵️', battery: '🪫', screen: '📲', 'worth it': '🤑', 'I prefer...': '💕', 'To be honest,': '😇',
+  // u15
+  always: '♾️', often: '🔃', sometimes: '🌓', never: '0️⃣', rarely: '🦄', skip: '🦘', 'on weekdays': '5️⃣', 'stay up late': '🕛',
+  'How often...?': '🔁❓', once: '☝️', twice: '✌️', 'three times': '3️⃣', 'a week': '7️⃣', 'a month': '🌕', exercise: '🤾', 'every other day': '⏯️',
+  commute: '🚈', 'get to work': '🚩', 'check my emails': '📨', 'stand-up meeting': '🪧', 'take a break': '🫖', 'lunch break': '🍙', 'leave work': '🕕', 'work overtime': '🧟',
+  'a typical day': '🌁', 'wake up': '🔔', 'early bird': '🐦', 'night owl': '🦉', 'in the evening': '🌠', 'as usual': '♻️', 'hardly ever': '🌑', 'go for a run': '🎽',
+  // u16
+  some: '🫘', bread: '🍞', milk: '🍼', sugar: '🍬', cheese: '🧀', money: '💴', information: 'ℹ️', advice: '🧙',
+  much: '🫗', many: '🍇', 'a lot of': '🧱', 'How much...?': '🔢❓', 'too much': '🤯', 'too many': '🫨', salt: '🧂', stuff: '🗃️',
+  'a few': '🍡', 'a bottle of': '🍶', 'a piece of': '🍕', 'a kilo of': '🍖', 'a bag of': '🛅', fruit: '🍉', vegetables: '🥦', 'shopping list': '📑',
+  'Are you ready to order?': '🤵', "I'd like...": '🖐️', 'Anything else?': '➕', "That's all.": '🤌', 'no ice': '🚫🧊', 'not too spicy': '🫑', dessert: '🍨', 'to share': '🫕',
+  // u17
+  been: '🛂', seen: '🫣', eaten: '🥟', tried: '👅', Japan: '🇯🇵', snow: '🌨️', 'Have you ever...?': '🪂', "I've never...": '🈳',
+  'Yes, I have.': '🟢', "No, I haven't.": '🔴', done: '⚒️', ghost: '🕯️', abroad: '🌎', 'in my life': '🧓', just: '🆕', already: '✔️',
+  yet: '⏳❓', 'Not yet.': '🚧', gone: '🫥', left: '🏃‍♂️💨', sent: '📤', 'the report': '📄📊', amazing: '🎇', 'last year': '🔙📅',
+  'street food': '🍢', 'for the first time': '🔰', Korea: '🇰🇷', winter: '☃️', someday: '🌈', 'Wow!': '😲',
+  // u18
+  should: '👍💡', "shouldn't": '👎', rest: '😮‍💨', 'see a doctor': '🧑‍⚕️', headache: '🤕', 'a cold': '🤧', early: '🌅⏰', 'have to': '❗',
+  'has to': '‼️', 'need to': '🔺', 'had to': '⬅️❗', gotta: '🏃‍♂️', deadline: '💣', 'work late': '🌚', 'pick up': '🛻', must: '💪❗',
+  "mustn't": '🚯', 'not allowed': '🙅‍♂️', 'No smoking': '🚭', rule: '📕', sign: '🚸', touch: '🤚', seatbelt: '🦺', 'You look tired.': '😫',
+  'Are you OK?': '😟', 'by Friday': '⏳📅', alone: '🛶', "You're right.": '👏', 'I know.': '🙄', everything: '🗄️', 'talk to': '🎙️',
+  // u19
+  me: '🧍‍♂️', him: '👨‍🦱', us: '💑', them: '👨‍👩‍👧‍👦', tell: '💬👂', trust: '🛡️', text: '📱💬', mine: '🪪',
+  yours: '🧧', hers: '💄', ours: '⛺', theirs: '🏰', their: '👥🏠', its: '🐾', seat: '🎟️', whose: '🔖',
+  wallet: '👛', sunglasses: '🕶️', charger: '🔌', borrow: '🧲', brother: '👱‍♂️', sister: '👩‍🦰', wife: '👰', 'meeting room': '📽️',
+  laptop: '💻', black: '⚫', too: '🙋➕', give: '💝', 'Thank you so much.': '💖', "That's mine!": '😅',
+  // u20
+  but: '☯️', or: '🆚', also: '📎', actually: '🤓', 'a bit': '🔹', sweet: '🍭', sour: '🍋', 'Hot or iced?': '🥵🥶',
+  so: '⤵️', "That's why...": '🧩', 'because of': '⛓️', 'stuck in traffic': '🚗🚗🚗', overslept: '⏰😴', 'take a taxi': '🚖', flight: '🛩️', storm: '⛈️',
+  before: '◀️', after: '⏭️🕐', if: '🌦️', 'brush my teeth': '🦷', 'get there': '🚶📍', 'call me': '📳', hurry: '🏎️', 'come back': '🪃',
+  'What a day!': '😵', alarm: '🚨', 'go off': '⏰💥', ran: '🏃‍♀️', 'late for': '😰', almost: '🥈', 'next time': '👋🔜', charge: '🔌⚡',
 };
 
 // Words with a real photo in img/w/ (Pixabay, free to use, see docs/photo-credits.md).
@@ -86,6 +126,15 @@ const EXTRA = {
   sleeping: '😴', staying: '🧳', going: '🚶', driving: '🚘', leaving: '💨', cooking: '🧑‍🍳', drinking: '🥤',
   // u9–u12 sentences (regular -ed forms fold back in base())
   mall: '🏬', shopping: '🛍️', born: '🐣', weather: '⛅', nice: '😀', test: '📃', 'air conditioner': '❄️',
+  // u13–u20 sentences
+  cheaper: '🏷️', cheapest: '🏷️', bigger: '🐘', taller: '🦒', tallest: '🦒', faster: '🐆', younger: '🐥', youngest: '🐥',
+  heavier: '🪨', longer: '🐍', longest: '🐍', stronger: '🦾', shorter: '🌱', hotter: '🔥', older: '👴', oldest: '👴',
+  higher: '⬆️', highest: '⛰️', lighter: '🪶', smaller: '🐜', easier: '🍰', gonna: '🛤️', 'going to': '🛤️', think: '😶‍🌫️',
+  'pick me up': '🚙', marry: '💍', japanese: '🇯🇵', japan: '🇯🇵', cloud: '☁️', robot: '🤖', team: '👥', cake: '🍰',
+  brother: '👦', dad: '👨', mom: '👩', box: '📦', city: '🏙️', town: '🏘️', minute: '⏱️', silver: '🥈',
+  black: '⚫', curry: '🍛', pork: '🐖', 'orange juice': '🧃', 'mango sticky rice': '🥭', vegetarian: '🥗', everest: '🏔️', clouds: '☁️',
+  sushi: '🍣', osaka: '🏯', korean: '🇰🇷', passport: '🪪', gift: '🎁', angry: '😠', died: '🔋❌', 'park here': '🅿️',
+  joking: '😜', 'tom yum': '🍤', spicy: '🌶️', friday: '5️⃣', iced: '🧋', 'say so': '🤷‍♂️',
 };
 
 const key = (s) => words(s).join(' ');
@@ -95,7 +144,7 @@ const KNOWN = new Set([...MAP.keys()].flatMap((k) => k.split(' ')));
 const QUIET = new Set(['in', 'on', 'at', 'do']);
 
 // drinks → drink, goes → go, studies → study, has → have; worked → work, lived → live, studied → study, stopped → stop
-const base = (w) => (w === 'has' ? 'have'
+const base = (w) => (w === 'has' ? 'have' : w === 'saw' ? 'see' // the past of see, not the tool
   : w.length > 3 && [w.replace(/ies$/, 'y'), w.replace(/es$/, ''), w.replace(/s$/, ''),
     w.replace(/ied$/, 'y'), w.replace(/ed$/, ''), w.replace(/ed$/, 'e'), w.replace(/(.)\1ed$/, '$1')].find((b) => b !== w && KNOWN.has(b))) || w;
 
